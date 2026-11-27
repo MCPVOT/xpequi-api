@@ -651,6 +651,32 @@ All agents use the same `/api/v1/` endpoints. No API key needed for FREE tier (3
 
 ---
 
+## Development and security
+
+```bash
+npm install            # install all workspaces
+npm run typecheck      # tsc -b --noEmit
+npm test               # MCP server tests
+npm run build          # build api-client and mcp-server
+npm audit --omit=dev   # must print "found 0 vulnerabilities"
+```
+
+Rules this repo keeps:
+
+- **No secrets in the tree.** Configuration comes from the environment. `.env*`
+  is never tracked; `git ls-files` must not show one.
+- **The production audit is a gate.** Do not cut a release while
+  `npm audit --omit=dev` reports a critical or high advisory.
+- **Version has one home.** `package.json` and `CHANGELOG.md` must agree. The MCP
+  server reads its own `package.json` for the version it reports, so the
+  published artifact and the self-report cannot drift.
+- **Tool input is bounded.** MCP schemas cap pagination (`limit` ≤ 100) and
+  enumerate accepted values. Never accept an unbounded array from an agent.
+
+Report vulnerabilities privately per [`SECURITY.md`](SECURITY.md).
+
+---
+
 ## Docs & links
 
 - **OpenAPI Spec:** `docs/api/openapi.yaml` — 31 endpoints, full request/response schemas, importable into Postman

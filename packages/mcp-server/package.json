@@ -1,7 +1,7 @@
 {
   "name": "pequi-mcp-server",
   "version": "0.4.0",
-  "description": "Pequi MCP server (canonical build) \u2014 10 real-estate data tools for Colombia over stdio, SSE, and MCP 2026-07-28 Streamable HTTP",
+  "description": "Pequi MCP server (canonical build) — 10 real-estate data tools for Colombia over stdio, SSE, and MCP 2026-07-28 Streamable HTTP",
   "author": "Pequi (xpequi.xyz)",
   "license": "MIT",
   "type": "module",
@@ -41,7 +41,7 @@
   ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
-    "zod": "^3.24.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

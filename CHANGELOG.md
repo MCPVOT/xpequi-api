@@ -11,6 +11,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   full request/response schemas, 12 component schemas, auth & rate limit docs
 - Endpoint count corrected: 18 → 31 in README and badges
 
+### Changed
+- Dependency refresh: `hono` 4.12.26 → 4.13.23, `@hono/node-server` to current,
+  `@modelcontextprotocol/sdk` to the fixed 1.32.x line, `zod` 3.24 → 4.6.7.
+- zod 4 migration: the MCP tool error path reads `err.issues` (`err.errors` was
+  removed in v4).
+- `package.json` version corrected 0.3.1 → 0.3.2 so it matches this changelog.
+
+### Security
+- `npm audit --omit=dev` is now clean: 0 vulnerabilities, down from 1 critical,
+  3 high and 5 moderate. The critical was `proxy-addr` IP spoofing; the highs
+  were zod memory exhaustion, body-parser DoS, and MCP TypeScript SDK advisories.
+
 ## [0.3.2] — 2026-05-15
 
 ### Added
