@@ -444,7 +444,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     }
   } catch (err) {
     const message = err instanceof z.ZodError
-      ? `Invalid arguments: ${err.errors.map(e => `${e.path.join('.')}: ${e.message}`).join('; ')}`
+      ? `Invalid arguments: ${err.issues.map((e) => `${e.path.join('.')}: ${e.message}`).join('; ')}`
       : err instanceof Error ? err.message : 'Unknown error'
     return {
       content: [{ type: 'text', text: `Error: ${message}` }],
