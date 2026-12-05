@@ -1,7 +1,7 @@
 {
   "serverInfo": {
     "name": "Pequi API",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "description": "Colombia real estate data API"
   },
   "authentication": {

@@ -16,7 +16,7 @@
   },
   "directories": ["mcp.so", "smithery.ai", "mintlify"],
   "features": {
-    "tools": 7,
+    "tools": 10,
     "resources": 2,
     "auth": "Bearer token (optional for FREE tier, required for c402 prepaid credits)"
   }
