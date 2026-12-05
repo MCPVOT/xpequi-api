@@ -265,7 +265,7 @@ Full protocol details: [c402 — pagos agénticos sin crypto](https://xpequi.xyz
 
 | Package | Install | Description | Status |
 |---------|---------|-------------|--------|
-| **TypeScript SDK** | `npm install pequi-api-client` | 31 methods · full type safety · every endpoint | <img src="https://img.shields.io/badge/Ready-00ff88?style=flat-square&labelColor=0d1117" /> |
+| **TypeScript SDK** | from this repo: `packages/api-client` (`npm run build`) | 34 methods · full type safety · every endpoint | <img src="https://img.shields.io/badge/Unpublished-e8a33d?style=flat-square&labelColor=0d1117" /> |
 | **Python SDK** | `pip install pequi-api-client` | 16 sub-APIs · fluent interface · minimal deps | <img src="https://img.shields.io/badge/PyPI-3776ab?style=flat-square&labelColor=0d1117" /> |
 | **MCP Server** | from this repo: `packages/mcp-server` (`npm run build && node dist/index.js`) | 10 tools · protocol 2025-11-25 · Claude Desktop, Cursor, Copilot | <img src="https://img.shields.io/badge/Unpublished-e8a33d?style=flat-square&labelColor=0d1117" /> |
 | **OpenClaw Plugin** | `packages/openclaw-plugin/` | Hermes agent gateway (archived — OpenClaw removed from stack May 2026) | <img src="https://img.shields.io/badge/Archived-888?style=flat-square&labelColor=0d1117" /> |
@@ -274,10 +274,11 @@ Full protocol details: [c402 — pagos agénticos sin crypto](https://xpequi.xyz
 
 ### TypeScript SDK
 
-Full type safety with 31 methods covering every API endpoint. Install from npm:
+Full type safety with 34 methods covering every API endpoint. Build from the repository:
 
 ```bash
-npm install pequi-api-client
+cd packages/api-client && npm run build
+# then import from the local path, or npm link the package
 ```
 
 ```typescript
@@ -381,8 +382,8 @@ try {
 Fluent sub-API design. Minimal dependencies (`urllib3`, `python-dateutil`, `certifi`):
 
 > **Version skew — verified 2026-11-17.** `pip install pequi-api-client` currently installs **0.1.0**,
-> while `packages/python-sdk` in this repository is **0.3.1**. The published 0.1.0 exposes 7 sub-APIs and
-> **has no `PequiApiError`**, so the example below (written against 0.3.1) will fail on import until 0.3.1
+> while `packages/python-sdk` in this repository is **0.3.2**. The published 0.1.0 exposes 7 sub-APIs and
+> **has no `PequiApiError`**, so the example below (written against 0.3.2) will fail on import until 0.3.2
 > is published. Install from the repository for the current API:
 >
 > ```bash
