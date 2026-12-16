@@ -12,13 +12,13 @@ tags: [seo, content, growth]
 This domain owns SEO content generation and keyword monitoring.
 
 ## Outputs
-- New content opportunities → `/artifacts/signals` (type: content-gap)
-- Pages to create/update → `/artifacts/tasks` (type: content-page)
-- Traffic/conversion anomalies → `/artifacts/signals` (type: traffic-drop)
+- New content opportunities → `loop-engineer/artifacts/signals` (type: content-gap)
+- Pages to create/update → `loop-engineer/artifacts/tasks` (type: content-page)
+- Traffic/conversion anomalies → `loop-engineer/artifacts/signals` (type: traffic-drop)
 - Run history → this file's `## Timeline`
 
 ## Trigger
-Runs daily at 02:00 UTC.
+Runs daily at 02:00 UTC (`0 2 * * *`, timezone UTC).
 
 **Prompt:**
 > Check Search Console for: new keyword impressions, pages with high impressions + low CTR, 404s from search. Check Ahrefs/SEMrush for competitor keyword gaps. Create signals for opportunities, tasks for pages to build.
@@ -41,5 +41,10 @@ Runs daily at 02:00 UTC.
 | Legal | ley 820 aumento canon, contrato arrendamiento colombia, avalúo catastral |
 | Areas | barrios ibague estrato 4, picaleña, la isilita, centro ibague |
 
+## Verify before enabling
+- Google Search Console, Ahrefs and SEMrush are external services; this repository has no configuration, credentials or verified access for them. Confirm access before enabling; if a source is unavailable, record the run as blocked instead of inventing data.
+- The `seo-research` skill is not stored in this repository; confirm it is installed in the target Hermes profile.
+
 ## Timeline
 - 2026-06-20: Loop contract created. Ready for first run.
+- 2026-12-15: Contract audited: artifact paths, UTC schedule and external-source caveats updated.

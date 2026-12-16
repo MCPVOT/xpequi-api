@@ -1,7 +1,8 @@
 {
   "concept": "Self-Verifying Loop (SVL)",
   "source": "https://github.com/JayZeeDesign/loop-engineer-template",
-  "description": "A swarm + verifier loop that runs until zero errors. Opus plans + verifies, Kimi K2.6 swarm executes.",
+  "description": "A swarm + verifier loop that runs until zero errors. Opus plans + verifies, Kimi swarm executes.",
+  "note": "Metrics, model names and data feeds below are the upstream template's EV-market example, not results of a Pequi run; they are unverified in this repository. Verify model availability and data sources before adopting.",
   "architecture": {
     "stages": 4,
     "stage_1_plan": "Opus 4.8 plans work, creates per-item checklist",

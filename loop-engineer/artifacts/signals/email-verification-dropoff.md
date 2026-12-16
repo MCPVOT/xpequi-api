@@ -7,7 +7,7 @@ frequency: 6
 cohort: June 12, 2026
 segments: [signup, unverified]
 resolved_at: 2026-06-20
-resolution: SMTP configured on Vercel production. Verification flow verified working: signup → email → confirm → verified=true → signin. 10 unverified users are test accounts or users who didn't click the link. Resend endpoint works.
+resolution: "SMTP configured on Vercel production. Verification flow reported working: signup → email → confirm → verified=true → signin. 10 unverified users are test accounts or users who didn't click the link. Resend-verification endpoint reported working (auth endpoints are not documented in this repository's public OpenAPI spec)."
 created_at: 2026-06-20
 ---
 
@@ -25,7 +25,7 @@ For comparison: June 10 had 7 signups with 7/7 verified (100%). Total unverified
 - Total: 10 unverified users out of 22 (45% unverified rate)
 
 ## Possible Causes
-- SMTP relay failure on June 12 (SendGrid throttle, IP block, DNS issue)
+- SMTP relay failure on June 12 (provider throttle, IP block, DNS issue)
 - Verification email landing in spam for certain providers
 - Email template broken in some clients (Gmail, Outlook)
 - Verification link click not resolving properly
@@ -33,11 +33,11 @@ For comparison: June 10 had 7 signups with 7/7 verified (100%). Total unverified
 - Rate limiting on verification endpoint blocking legitimate requests
 
 ## Suggested Next Action
-1. Check SendGrid logs for June 12 delivery status
+1. Check the email provider's delivery logs for June 12 (provider not documented in this repository — verify before enabling)
 2. Test signup flow manually to see what user sees after form submit
-3. Verify `POST /api/auth/resend-verification` works for unverified users
+3. Verify the resend-verification endpoint works for unverified users (path not documented in `docs/api/openapi.yaml`; auth endpoints are not in the public spec — confirm against the deployed app)
 4. Add signup-to-verification funnel analytics
-5. Consider auto-verifying dev-mode emails (dev@pequi.co, aldo's emails)
+5. Consider auto-verifying dev-mode test emails (do not record personal addresses)
 6. Add re-send verification link on sign-in page when user exists but unverified
 
 ## Timeline
@@ -46,5 +46,5 @@ For comparison: June 10 had 7 signups with 7/7 verified (100%). Total unverified
 
 ## Related
 - Sources: [[psql: User table audit]]
-- Tasks: [[TASK-001: Investigate email verification drop-off]]
+- Tasks: [[TASK-001: Investigate email verification drop-off]] (task artifact not present in this repository)
 - Signals: 

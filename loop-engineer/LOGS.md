@@ -1,23 +1,28 @@
-# Global Loop Logs (Brian)
+# Global Loop Logs
 
-Cross-domain context log. Entries link to artifacts with `[TYPE-ID]` format.
+Cross-domain context log. Entries link to artifacts by filename or `[TYPE-ID]`.
 
 ---
 
-## 2026-06-20 · Complete System Audit · [audit] #all
-What: Full audit of ALL systems — Honcho memory, git, xpequi-api security, loops, health monitor.
-1. **Honcho**: 17 functions in lib/ai/honcho-memory.ts (storeExchange, getUserRepresentation, searchWorkspace, etc). We're using ~15% of Honcho's capabilities. Hermes native tools (profile, search, context, conclude) not configured.
-2. **Git**: pequi master at e1b279e (pushed to GitHub). xpequi-api main at fd6ff48 (pushed to GitHub). interview files untracked.
-3. **xpequi-api security**: MIT License, SECURITY.md present, no secrets in source, npm audit: 3 vulns (1 low/1 mod/1 high). No hardcoded URLs. Public repo is clean.
-4. **Loops**: 6 cron jobs on droplet (5 active + health monitor). support-triage hit rate limits (429) = it's working! Health monitor had false negatives (all services actually running).
-5. **Health monitor**: Fixed — all services running (pm2 online, Redis, MCP). Script now passes (exit 0).
-6. **Vercel deploy**: Successful on d228600 (Prisma fix). Aliases set: xpequi.xyz + www.xpequi.xyz → production.
-Refs: [[docs/honcho-full-audit.md]], [[lib/ai/honcho-memory.ts]], [[/root/.hermes/scripts/droplet-health.sh]], [[prisma/schema.prisma]], [[xpequi-api]]
-
 ## 2026-06-20 · Verification Flow Verified Working · [verify] #auth
-What: Full auth workflow tested. All 7 endpoints live. Signal closed.
-Refs: [[email-verification-dropoff-signal]]
+What: Full auth workflow reported tested with all 7 auth endpoints live. Signal closed.
+Refs: [[loop-engineer/artifacts/signals/email-verification-dropoff.md]]
 
-## 2026-06-20 · Security Sweep: IP/Secret Exposure Audit · [security] #sweep
-What: Full security scan of ALL docs, files, and public repos. Found and removed a public server IP from 3 files and a Tailscale address from 2 files. xpequi-api (PUBLIC repo) had 1 reference in SYSTEM.md — fixed and pushed (commit 1a8c49c). pequi (private repo) had 6 references across SYSTEM.md + MASTER.md — all replaced with descriptive references (commit 8f8c60a). Zero secrets, tokens, or credentials found in any file. Zero hardcoded IPs remain.
-Refs: [[docs/deployment/SYSTEM.md]], [[docs/MASTER.md]], [[xpequi-api/SYSTEM.md]], [[commit:1a8c49c]], [[commit:8f8c60a]]
+## 2026-06-20 · Security Sweep: Public Repo PII/Secret Audit · [security] #sweep
+What: Scanned public docs and files. Removed a stale public server address and a Tailscale address from public files. Zero secrets, tokens, or credentials found; zero hardcoded IPs remain. Public repo now gated by `scripts/pii-scan.sh`.
+Refs: [[scripts/pii-scan.sh]]
+
+## 2026-06-20 · Loop System Audit · [audit] #loops
+What: Audited loop configuration and deployment. Five domain loops configured plus a health monitor. support-triage hit rate limits (429) under load; a health monitor produced false negatives and was fixed (all services were running; script exited 0).
+Refs: [[loop-engineer/loops.json]], [[loop-engineer/README.md]]
+
+## 2026-12-15 · Loop Engineer Documentation Audit · [audit] #loops
+What: Audited `loop-engineer/` against this repository at `9795924`: README, `loops.json`, `self-verifying-loop.json`, `deploy-loops.sh`, templates, all five loop contracts and the existing signal artifact. Checked file paths, referenced `/api/v1/*` endpoints against `docs/api/openapi.yaml` and `README.md`, MCP tool names, Hermes cron CLI flags/schedules, schedule vs README cadence, environment/secret variable names, model/provider names, YAML frontmatter, PII/secret exposure and cross-loop coherence. Date UTC.
+Fixed:
+- README: dropped the non-existent Deploy loop from the table; corrected cron job names to the skills used; normalized artifact paths; removed non-existent per-loop `LOG.md`; fixed the `hermes cron create` example (`--skill`, positional schedule/prompt, valid schedule, `--timezone UTC`, `--deliver local`); added deploy, public-repo PII and verification-status notes.
+- `loops.json`: changed `hourly` to `0 * * * *` (Hermes cron rejects `hourly`); added matching `domain` and `timezone` fields; aligned job names with the referenced skills; replaced stale host/SSH and raw-IP wording; added no-PII/no-secret constraints.
+- `deploy-loops.sh`: fixed invalid `--skills`, `--prompt`, `--enabled-toolsets` flags (the CLI has `--skill`, positional schedule/prompt, no per-job toolset flag); added jq/hermes/file/absolute-workdir checks and domain-vs-folder/frontmatter validation; removed the invalid `hermes cron run --name` hint.
+- Loop contracts: normalized `/artifacts/...` paths; fixed the Dependabot command to target the public repository; removed stale Clerk auth, host PostgreSQL/Redis service and local backup-directory claims in favor of the documented Neon/Upstash stack; removed undocumented WhatsApp surface; added per-loop "Verify before enabling" notes for unverified external services (Intercom, Search Console, Ahrefs/SEMrush, Vercel Analytics, PostHog, Stripe, SendGrid).
+- Templates/artifact: quoted YAML placeholders; replaced raw `customer_email` with an opaque `customer_ref` in the ticket template; fixed invalid YAML in the signal artifact (`resolution` now quoted) and removed personal names/addresses and undocumented endpoint claims.
+- `self-verifying-loop.json`: marked upstream template metrics/models/feeds as unverified example data, not Pequi results.
+Refs: [[loop-engineer/README.md]], [[loop-engineer/loops.json]], [[loop-engineer/deploy-loops.sh]], [[loop-engineer/LOGS.md]], [[loop-engineer/artifacts/signals/email-verification-dropoff.md]]

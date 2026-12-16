@@ -3,7 +3,7 @@ type: signal
 status: open
 priority: high
 sources: []
-created_at: {{DATE}}
+created_at: "{{DATE}}"
 ---
 
 # {{TITLE}}

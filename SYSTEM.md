@@ -384,17 +384,19 @@ Loop Engineering = designing nested agent systems with two layers:
 2. **Outer loop (decision loop)** — decides what should happen next, preserves state across sessions, shares information between loops, monitors outcomes, improves over time
 
 Loops **compound** by reading/writing shared artifacts across domains.
-### Deployed Cron Jobs (Hermes Agent on Droplet)
-| Job | Schedule | Skills | Workdir |
-| support-triage | every 1h | support-triage, seo-research, analytics-analysis | /opt/xpequi-api |
-| seo-research | every 1d | seo-research | /opt/xpequi-api |
-| analytics-analysis | every 6h | analytics-analysis | /opt/xpequi-api |
-| security-audit | every 1d | security-audit | /opt/xpequi-api |
-| postgres-analysis | every 12h | postgres-analysis | /opt/xpequi-api |
-| pequi-health-monitor | every 6h | no-agent script | /opt/pequi |
-| pequi-user-cleanup | 0 3 * * * | none | /opt/pequi |
-| pequi-health-monitor | every 6h | no-agent script |
-| pequi-user-cleanup | 0 3 * * * | none |
+### Loop jobs (source of truth: `loop-engineer/loops.json`)
+
+| Job | Schedule (UTC) | Skills | Workdir |
+|-----|----------------|--------|---------|
+| support-triage | `0 * * * *` | support-triage, seo-research, analytics-analysis | loop-engineer |
+| seo-research | `0 2 * * *` | seo-research | loop-engineer |
+| analytics-analysis | `0 */6 * * *` | analytics-analysis | loop-engineer |
+| security-audit | `0 3 * * *` | security-audit | loop-engineer |
+| postgres-analysis | `0 4,16 * * *` | postgres-analysis | loop-engineer |
+
+Deploy and validation: `loop-engineer/deploy-loops.sh` (it checks loops.json against the loop folders
+and frontmatter before creating any job). Names/schedules here must match `loops.json`.
+
 ### Loop Contracts
 - loops/support/README.md - Support inbox triage
 - loops/seo/README.md - SEO keyword gaps, content tasks

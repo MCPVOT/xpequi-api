@@ -2,10 +2,10 @@
 type: ticket
 status: open
 priority: medium
-source: {{SOURCE}}  # intercom, email, github, etc.
-source_id: {{SOURCE_ID}}
-customer_email: {{EMAIL}}
-created_at: {{DATE}}
+source: "{{SOURCE}}"  # email, github, etc.
+source_id: "{{SOURCE_ID}}"
+customer_ref: "{{CUSTOMER_REF}}"  # opaque ID/hash — never a raw email, name or phone (public repo)
+created_at: "{{DATE}}"
 ---
 
 # {{TITLE}}
