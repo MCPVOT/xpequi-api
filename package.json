@@ -2,7 +2,7 @@
   "name": "xpequi-api",
   "version": "0.3.2",
   "private": true,
-  "description": "Colombia's first real estate data API — search properties, neighborhoods, price benchmarks, geocoding, contracts, payments, and MCP server for AI agents",
+  "description": "Colombia's first real estate data API \u2014 search properties, neighborhoods, price benchmarks, geocoding, contracts, payments, and MCP server for AI agents",
   "keywords": [
     "colombia",
     "real-estate",
@@ -32,7 +32,7 @@
     "build:mcp": "npm run build -w packages/mcp-server",
     "start:mcp": "npm run start -w packages/mcp-server",
     "test": "node packages/mcp-server/node_modules/.bin/tsx --test tests/*.test.ts",
-    "typecheck": "tsc -b --noEmit"
+    "typecheck": "tsc -b"
   },
   "repository": {
     "type": "git",
