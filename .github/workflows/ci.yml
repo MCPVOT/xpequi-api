@@ -40,6 +40,14 @@ jobs:
           python-version: '3.11'
       - run: cd packages/python-sdk && pip install build && python -m build
 
+  build-rust:
+    needs: typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cd crates/xpequi && cargo build && cargo test
+
   openapi-validate:
     needs: typecheck
     runs-on: ubuntu-latest

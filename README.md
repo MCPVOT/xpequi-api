@@ -267,6 +267,7 @@ Full protocol details: [c402 — pagos agénticos sin crypto](https://xpequi.xyz
 |---------|---------|-------------|--------|
 | **TypeScript SDK** | from this repo: `packages/api-client` (`npm run build`) | 34 methods · full type safety · every endpoint | <img src="https://img.shields.io/badge/Unpublished-e8a33d?style=flat-square&labelColor=0d1117" /> |
 | **Python SDK** | `pip install pequi-api-client` | 16 sub-APIs · fluent interface · minimal deps | <img src="https://img.shields.io/badge/PyPI-3776ab?style=flat-square&labelColor=0d1117" /> |
+| **Rust SDK** | from this repo: [`crates/xpequi`](crates/xpequi/README.md) (`cargo build`) | Typed async client · models · Bearer auth | <img src="https://img.shields.io/badge/Unpublished-e8a33d?style=flat-square&labelColor=0d1117" /> |
 | **MCP Server** | from this repo: `packages/mcp-server` (`npm run build && node dist/index.js`) | 10 tools · protocol 2025-11-25 · Claude Desktop, Cursor, Copilot | <img src="https://img.shields.io/badge/Unpublished-e8a33d?style=flat-square&labelColor=0d1117" /> |
 | **OpenClaw Plugin** | `packages/openclaw-plugin/` | Hermes agent gateway (archived — OpenClaw removed from stack May 2026) | <img src="https://img.shields.io/badge/Archived-888?style=flat-square&labelColor=0d1117" /> |
 | **Ollama Tool** | `packages/ollama-tool/` | Local LLM property search via Ollama | <img src="https://img.shields.io/badge/Tool-00e5ff?style=flat-square&labelColor=0d1117" /> |
