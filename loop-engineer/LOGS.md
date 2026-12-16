@@ -26,3 +26,13 @@ Fixed:
 - Templates/artifact: quoted YAML placeholders; replaced raw `customer_email` with an opaque `customer_ref` in the ticket template; fixed invalid YAML in the signal artifact (`resolution` now quoted) and removed personal names/addresses and undocumented endpoint claims.
 - `self-verifying-loop.json`: marked upstream template metrics/models/feeds as unverified example data, not Pequi results.
 Refs: [[loop-engineer/README.md]], [[loop-engineer/loops.json]], [[loop-engineer/deploy-loops.sh]], [[loop-engineer/LOGS.md]], [[loop-engineer/artifacts/signals/email-verification-dropoff.md]]
+
+## 2026-12-16 · Performance & Correctness Sweep · [perf/security] #sweep
+What: Read-only audits of the Pequi app (perf + correctness) produced 21 perf findings and 26 bug findings;
+three fix waves shipped with gates (typecheck, unit suite, production build) and live endpoint checks.
+Highlights: contract tools scoped to owner (no guest writes), profile responses no longer serialize credential
+hashes, client-supplied system prompts rejected, contract signing made atomic, session lookups select minimal
+user fields, Redis read-through wired with in-memory L1 (off in tests), homepage ISR restored, listing pages
+server-render the first page, session hygiene (sliding expiry, revoke-all, expired-token cleanup).
+Documentation: both audits kept in the app repo under `docs/uiux/` with a fixed/open status section.
+Refs: [[loop-engineer/loops/security/README.md]], [[loop-engineer/loops/product-growth/README.md]]
