@@ -6,7 +6,7 @@
 
 <h1 align="center">
   <a href="https://github.com/MCPVOT/xpequi-api">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=28&duration=3000&pause=1000&color=00E5FF&center=true&vCenter=true&multiline=false&repeat=true&width=500&height=50&lines=Pequi+API;Colombia's+First+Real+Estate+Data+API;c402+Protocol+%7C+Open+Finance+%7C+31+Endpoints" alt="Typing SVG" />
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=28&duration=3000&pause=1000&color=00E5FF&center=true&vCenter=true&multiline=false&repeat=true&width=500&height=50&lines=Pequi+API;Colombia's+First+Real+Estate+Data+API;c402+Protocol+%7C+Open+Finance+%7C+33+operations" alt="Typing SVG" />
   </a>
 </p>
 
@@ -29,7 +29,7 @@
   <img src="https://img.shields.io/badge/Open_Finance-Decreto_0368-ff7700?style=flat-square&labelColor=0d1117" alt="Open Finance" />
   <img src="https://img.shields.io/badge/Ibague-64_barrios-00e5ff?style=flat-square&labelColor=0d1117" alt="Ibagué" />
   <img src="https://img.shields.io/badge/Bogota-212_barrios-00e5ff?style=flat-square&labelColor=0d1117" alt="Bogotá" />
-  <img src="https://img.shields.io/badge/API-31_endpoints-00ff88?style=flat-square&labelColor=0d1117" alt="Endpoints" />
+  <img src="https://img.shields.io/badge/API-33_operations-00ff88?style=flat-square&labelColor=0d1117" alt="Endpoints" />
 </p>
 
 ---
@@ -37,6 +37,7 @@
 ## Table of Contents
 
 - [What it is](#what-it-is)
+- [Architecture](#architecture)
 - [Endpoints overview](#endpoints-overview)
 - [c402 monetization](#c402-monetization)
 - [SDKs](#sdks)
@@ -53,7 +54,7 @@
 
 Colombia's first public real estate data API — built on **Open Finance (Decreto 0368)**. Search properties, query neighborhoods with estratos, get reference prices per m², valuate properties with AVM, and access live financial indicators (UVR/IPC) from Banco de la Republica.
 
-**29 live endpoints** (the tables below list 34; five documented routes currently return 404 — see *Publishing status*):
+**32 paths · 33 operations** in [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Verified live on 2026-12-19: the public GET routes answer `200` without a key, the keyed routes answer `401` without one, and `/api/health` reports `healthy` (database, store, ai, payments, crm). Two gaps worth knowing, found in that same probe: `POST /api/v1/bank-verification` returns `500` before the auth check when called keyless, and the four `/api/v1/webhooks/*` routes are live (`401` without a key) but are not in the OpenAPI file yet.
 
 | Capability | Endpoints | Auth |
 |------------|-----------|------|
@@ -71,52 +72,15 @@ Colombia's first public real estate data API — built on **Open Finance (Decret
 | Schedule visits | `POST /api/v1/visits` | API Key |
 | Upload files | `POST /api/v1/upload` | API Key |
 | Monitoring & usage | `GET /api/v1/monitoring/*` (latency, errors, uptime, usage) | API Key |
-| **c402 monetization** — HTTP 402 Payment Required | `GET /api/v1/credits` `POST /api/v1/credits/purchase` | Free |
+| **c402 monetization** — HTTP 402 Payment Required | `GET /api/v1/credits` `POST /api/v1/credits/purchase` | API Key |
 
 ---
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Clients
-        A[AI agent / MCP client]
-        B[TypeScript SDK]
-        C[Python SDK]
-        D[curl / Postman]
-    end
+<p align="center"><img src="./assets/flow.svg" alt="Pequi API: clients → Next.js 16 edge (API key + scope, FREE quota, c402 gate) → API surface (32 paths · 33 operations) → Neon PostgreSQL 17, Upstash Redis, BanRep, IGAC, Superfinanciera, Wompi, Prometeo. Below it the c402 payment loop: 402 challenge → Wompi checkout → webhook verify → credits → retry." width="100%"></p>
 
-    subgraph "xpequi.xyz — Next.js 16"
-        E[/api/v1/* REST/]
-        F[c402 middleware<br/>HTTP 402 challenge]
-        G[API key + scope auth]
-    end
-
-    subgraph Data
-        H[(Neon PostgreSQL 17)]
-        I[BanRep: UVR / IPC]
-        J[IGAC cadastral + UPZ]
-        K[Superfinanciera mortgage rates]
-    end
-
-    subgraph Payments
-        L[Wompi<br/>PSE / Nequi / card]
-        M[Prometeo<br/>Open Finance]
-    end
-
-    A --> E
-    B --> E
-    C --> E
-    D --> E
-    E --> G --> F
-    F -->|credits| H
-    E --> H
-    E --> I
-    E --> J
-    E --> K
-    F --> L
-    E --> M
-```
+The top row is the request path: four clients reach the edge, the edge authorises and rate-limits, the API surface answers from Neon or a provider. The bottom row is what happens when the FREE tier is exhausted — a `402` challenge, a Wompi checkout in COP, a verified webhook, credits on Neon, and the same call retried with an API key.
 
 ## Endpoints overview
 
@@ -153,6 +117,7 @@ All endpoints live under `https://xpequi.xyz/api/v1/`. Full request/response sch
 
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
+| `GET` | `/api/v1/contracts` | List generated contracts | API Key |
 | `POST` | `/api/v1/contracts` | Generate Ley 820 rental contract | API Key |
 | `GET` | `/api/v1/contracts/{id}` | Retrieve a generated contract | API Key |
 | `POST` | `/api/v1/payments` | Create Wompi payment (PSE, Nequi, Daviplata, card) | API Key |
@@ -200,6 +165,13 @@ All endpoints live under `https://xpequi.xyz/api/v1/`. Full request/response sch
 | `GET` | `/api/v1/webhooks/endpoints` | List registered webhooks | API Key |
 | `DELETE` | `/api/v1/webhooks/endpoints/{id}` | Unregister webhook | API Key |
 | `POST` | `/api/v1/webhooks/endpoints/{id}/test` | Test webhook delivery | API Key |
+
+### Blog share
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `POST` | `/api/v1/blog-share/claim` | Claim a blog-share reward | User session |
+| `GET` | `/api/v1/blog-share/stats` | Your share statistics | User session |
 
 ---
 
@@ -257,18 +229,20 @@ Full protocol details: [c402 — pagos agénticos sin crypto](https://xpequi.xyz
 
 ## SDKs
 
-> **Publishing status — verified 2026-11-17.** Only the Python package is on a public registry.
-> `pequi-api-client`, `pequi-mcp-server` and `pequi-opencode-plugin` are **not published to npm**
-> (all three return 404), and the JSR and GHCR artefacts do not resolve either. Install those from
-> this repository until the releases are published. Commands below that say `npx` or
-> `npm install` will fail today.
+> **Publishing status — verified 2026-12-19.** Only the Python package is on a public registry, and
+> it is behind: PyPI holds `0.1.0` while this repository is `0.3.2`. `pequi-api-client`,
+> `pequi-mcp-server`, `pequi-opencode-plugin` and `@pequi/api-client` are **not published to npm**
+> (all four return 404); the JSR, GHCR and crates.io artefacts do not resolve either. Install from
+> this repository until the releases are published — every command below that says `npx` or
+> `npm install` fails today. Versions in the tree: api-client `0.3.2`, mcp-server `0.4.0`,
+> python-sdk `0.3.2`, `crates/xpequi` `0.1.0`.
 
 | Package | Install | Description | Status |
 |---------|---------|-------------|--------|
-| **TypeScript SDK** | from this repo: `packages/api-client` (`npm run build`) | 34 methods · full type safety · every endpoint | <img src="https://img.shields.io/badge/Unpublished-e8a33d?style=flat-square&labelColor=0d1117" /> |
-| **Python SDK** | `pip install pequi-api-client` | 16 sub-APIs · fluent interface · minimal deps | <img src="https://img.shields.io/badge/PyPI-3776ab?style=flat-square&labelColor=0d1117" /> |
+| **TypeScript SDK** `0.3.2` | from this repo: `packages/api-client` (`npm run build`) | 34 methods · full type safety · every endpoint | <img src="https://img.shields.io/badge/Unpublished-e8a33d?style=flat-square&labelColor=0d1117" /> |
+| **Python SDK** `0.3.2` | `pip install ./packages/python-sdk` | 16 sub-APIs · fluent interface · minimal deps | <img src="https://img.shields.io/badge/PyPI-3776ab?style=flat-square&labelColor=0d1117" /> |
 | **Rust SDK** | from this repo: [`crates/xpequi`](crates/xpequi/README.md) (`cargo build`) | Typed async client · models · Bearer auth | <img src="https://img.shields.io/badge/Unpublished-e8a33d?style=flat-square&labelColor=0d1117" /> |
-| **MCP Server** | from this repo: `packages/mcp-server` (`npm run build && node dist/index.js`) | 10 tools · protocol 2025-11-25 · Claude Desktop, Cursor, Copilot | <img src="https://img.shields.io/badge/Unpublished-e8a33d?style=flat-square&labelColor=0d1117" /> |
+| **MCP Server** `0.4.0` | from this repo: `packages/mcp-server` (`npm run build && node dist/index.js`) | 10 tools · protocol 2025-11-25 · Claude Desktop, Cursor, Copilot | <img src="https://img.shields.io/badge/Unpublished-e8a33d?style=flat-square&labelColor=0d1117" /> |
 | **OpenClaw Plugin** | `packages/openclaw-plugin/` | Hermes agent gateway (archived — OpenClaw removed from stack May 2026) | <img src="https://img.shields.io/badge/Archived-888?style=flat-square&labelColor=0d1117" /> |
 | **Ollama Tool** | `packages/ollama-tool/` | Local LLM property search via Ollama | <img src="https://img.shields.io/badge/Tool-00e5ff?style=flat-square&labelColor=0d1117" /> |
 | **OpenCode Plugin** | `opencode plugin install pequi-opencode-plugin` | Agent plugin for OpenCode | <img src="https://img.shields.io/badge/Plugin-00e5ff?style=flat-square&labelColor=0d1117" /> |
@@ -285,7 +259,7 @@ cd packages/api-client && npm run build
 ```typescript
 import { PequiClient, PequiApiError } from 'pequi-api-client'
 
-const client = new PequiClient({ apiKey: *** })
+const client = new PequiClient({ apiKey: process.env.PEQUI_API_KEY! })
 
 // ── Search properties ──────────────────────────────────────
 const properties = await client.searchProperties({
@@ -435,6 +409,8 @@ except PequiApiError as e:
 ```
 
 ### Installation channels
+
+> Registry channels below do not resolve yet (verified 2026-12-19 — see *Publishing status*). Until they do, build from the repository: `packages/api-client`, `packages/mcp-server`, `packages/python-sdk`, `crates/xpequi`.
 
 #### 1. npm (recommended)
 ```bash
@@ -602,12 +578,18 @@ MCP discovery: `.well-known/mcp` in this repo · [MCP Directory](https://mcp.so)
 
 Add to `claude_desktop_config.json`:
 
+Not on npm yet (see *Publishing status*), so build it and point the client at the built file:
+
+```bash
+cd packages/mcp-server && npm run build
+```
+
 ```json
 {
   "mcpServers": {
     "pequi": {
-      "command": "npx",
-      "args": ["-y", "pequi-mcp-server"]
+      "command": "node",
+      "args": ["/absolute/path/to/xpequi-api/packages/mcp-server/dist/index.js"]
     }
   }
 }
@@ -681,7 +663,7 @@ Report vulnerabilities privately per [`SECURITY.md`](SECURITY.md).
 
 ## Docs & links
 
-- **OpenAPI Spec:** `docs/api/openapi.yaml` — 31 endpoints, full request/response schemas, importable into Postman
+- **OpenAPI Spec:** `docs/api/openapi.yaml` — 32 paths · 33 operations, full request/response schemas, importable into Postman
 - **Interactive Docs:** [xpequi.xyz/developers](https://xpequi.xyz/developers) — Swagger UI playground
 - **AI Agents Guide:** [xpequi.xyz/developers/agents](https://xpequi.xyz/developers/agents) — MCP setup & best practices
 - **Developer Portal:** [xpequi.xyz/developers](https://xpequi.xyz/developers) — API keys, usage, monitoring

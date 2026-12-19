@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="406" viewBox="0 0 900 406" role="img" aria-labelledby="t d">
+<title id="t">Pequi API request path and c402 payment loop</title>
+<desc id="d">Clients call the edge (auth, quota, c402 gate), which reaches the API surface and the data providers. When the free tier is exhausted the c402 loop pays in COP and returns credits.</desc>
+<defs>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#0e1b16"/></pattern>
+  <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00e5ff"/></marker>
+  <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00ff9c"/></marker>
+  <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0b25a"/></marker>
+</defs>
+<style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; }
+    .edge { fill: none; }
+    .edgef { stroke-dasharray: 5 7; }
+    @keyframes dash { to { stroke-dashoffset: -12; } }
+    @keyframes pulse { 0% { opacity: 0; } 3% { opacity: .95; } 15% { opacity: 0; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .edgef { animation: dash 1.1s linear infinite; }
+      .pl { animation: pulse 6.0s linear infinite; }
+    }
+    @media (prefers-reduced-motion: reduce) { .pk { display: none; } }
+</style>
+<rect width="900" height="406" fill="#050807"/>
+<rect width="900" height="406" fill="url(#grid)" opacity=".55"/>
+<text x="16.0" y="30.0" font-size="15" fill="#e7f5ee" font-weight="700">Pequi API — request path, then the c402 payment loop</text>
+<text x="884.0" y="30.0" font-size="10" fill="#7fb8a0" text-anchor="end">xpequi.xyz · 32 paths · 33 operations</text>
+<line x1="16.0" y1="44.0" x2="884.0" y2="44.0" stroke="#143229" stroke-width="1.0"/>
+<rect x="16.0" y="62.0" width="138.0" height="164.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
+<path d="M26.0 62.0 H144.0" stroke="#00e5ff" stroke-width="1.6" opacity=".8"/>
+<text x="27.0" y="85.0" font-size="10.5" fill="#00e5ff" font-weight="700" letter-spacing="0.8">CLIENTS</text>
+<text x="27.0" y="107.0" font-size="8.7" fill="#cfe9dc">AI agent / MCP client</text>
+<text x="27.0" y="123.5" font-size="8.7" fill="#cfe9dc">TypeScript SDK</text>
+<text x="27.0" y="140.0" font-size="8.7" fill="#cfe9dc">Python SDK · Rust SDK</text>
+<text x="27.0" y="156.5" font-size="8.7" fill="#cfe9dc">curl · Postman</text>
+<rect class="pl" x="16.0" y="62.0" width="138.0" height="164.0" rx="10" fill="none" stroke="#00e5ff" stroke-width="1.4" opacity="0" style="animation-delay:0.00s"/>
+<rect x="210.0" y="62.0" width="176.0" height="164.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
+<path d="M220.0 62.0 H376.0" stroke="#00e5ff" stroke-width="1.6" opacity=".8"/>
+<text x="221.0" y="85.0" font-size="10.5" fill="#00e5ff" font-weight="700" letter-spacing="0.8">EDGE · NEXT.JS 16</text>
+<text x="221.0" y="107.0" font-size="8.7" fill="#cfe9dc">API key + scope · SHA-256</text>
+<text x="221.0" y="123.5" font-size="8.7" fill="#cfe9dc">FREE 30/min · 150/day</text>
+<text x="221.0" y="140.0" font-size="8.7" fill="#cfe9dc">c402 gate</text>
+<text x="221.0" y="156.5" font-size="8.7" fill="#cfe9dc">→ 402 + X-402-Challenge</text>
+<text x="221.0" y="173.0" font-size="8.7" fill="#f0b25a">→ 503 when the store is down</text>
+<rect class="pl" x="210.0" y="62.0" width="176.0" height="164.0" rx="10" fill="none" stroke="#00e5ff" stroke-width="1.4" opacity="0" style="animation-delay:1.38s"/>
+<rect x="442.0" y="62.0" width="168.0" height="164.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
+<path d="M452.0 62.0 H600.0" stroke="#00e5ff" stroke-width="1.6" opacity=".8"/>
+<text x="453.0" y="85.0" font-size="10.5" fill="#00e5ff" font-weight="700" letter-spacing="0.8">API SURFACE</text>
+<text x="453.0" y="107.0" font-size="8.7" fill="#cfe9dc">32 paths · 33 operations</text>
+<text x="453.0" y="123.5" font-size="8.7" fill="#cfe9dc">properties · barrios 276</text>
+<text x="453.0" y="140.0" font-size="8.7" fill="#cfe9dc">AVM · benchmarks · geocode</text>
+<text x="453.0" y="156.5" font-size="8.7" fill="#cfe9dc">UVR/IPC · rent-increase</text>
+<text x="453.0" y="173.0" font-size="8.7" fill="#cfe9dc">mortgage-rates · contracts</text>
+<text x="453.0" y="189.5" font-size="8.7" fill="#cfe9dc">payments · chat · complexes</text>
+<text x="453.0" y="206.0" font-size="8.7" fill="#cfe9dc">monitoring · webhooks</text>
+<rect class="pl" x="442.0" y="62.0" width="168.0" height="164.0" rx="10" fill="none" stroke="#00e5ff" stroke-width="1.4" opacity="0" style="animation-delay:3.18s"/>
+<rect x="666.0" y="62.0" width="218.0" height="164.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
+<path d="M676.0 62.0 H874.0" stroke="#00ff9c" stroke-width="1.6" opacity=".8"/>
+<text x="677.0" y="85.0" font-size="10.5" fill="#00ff9c" font-weight="700" letter-spacing="0.8">DATA &amp; PROVIDERS</text>
+<text x="677.0" y="107.0" font-size="8.7" fill="#cfe9dc">Neon PostgreSQL 17 — 45 tables</text>
+<text x="677.0" y="123.5" font-size="8.7" fill="#cfe9dc">Upstash Redis — cache + c402</text>
+<text x="677.0" y="140.0" font-size="8.7" fill="#cfe9dc">BanRep — UVR / IPC</text>
+<text x="677.0" y="156.5" font-size="8.7" fill="#cfe9dc">IGAC — UPZ 117 · cadastral</text>
+<text x="677.0" y="173.0" font-size="8.7" fill="#cfe9dc">Superfinanciera — 34 rates</text>
+<text x="677.0" y="189.5" font-size="8.7" fill="#cfe9dc">Wompi — PSE · Nequi · Daviplata</text>
+<text x="677.0" y="206.0" font-size="8.7" fill="#cfe9dc">Prometeo — Open Finance</text>
+<rect class="pl" x="666.0" y="62.0" width="218.0" height="164.0" rx="10" fill="none" stroke="#00ff9c" stroke-width="1.4" opacity="0" style="animation-delay:4.98s"/>
+<path id="x-e0" class="edge edgef" d="M156.0 136.0 L207.0 136.0" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arrC)" opacity="1.0"/>
+<text x="181.5" y="128.0" font-size="7.4" fill="#7fb8a0" text-anchor="middle">HTTPS</text>
+<path id="x-e1" class="edge edgef" d="M388.0 136.0 L439.0 136.0" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arrC)" opacity="1.0"/>
+<text x="413.5" y="128.0" font-size="7.4" fill="#7fb8a0" text-anchor="middle">quota passed</text>
+<path id="x-e2" class="edge edgef" d="M612.0 136.0 L663.0 136.0" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arrC)" opacity="1.0"/>
+<text x="637.5" y="128.0" font-size="7.4" fill="#7fb8a0" text-anchor="middle">SQL · fetch</text>
+<circle class="pk" r="3.2" fill="#00e5ff" opacity="0"><animateMotion dur="6.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.012;0.232;1"><mpath href="#x-e0"/></animateMotion><animate attributeName="opacity" dur="6.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.008;0.018;0.232;0.238;1"/></circle>
+<circle class="pk" r="3.2" fill="#00e5ff" opacity="0"><animateMotion dur="6.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.312;0.532;1"><mpath href="#x-e1"/></animateMotion><animate attributeName="opacity" dur="6.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.308;0.318;0.532;0.538;1"/></circle>
+<circle class="pk" r="3.2" fill="#00ff9c" opacity="0"><animateMotion dur="6.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.612;0.832;1"><mpath href="#x-e2"/></animateMotion><animate attributeName="opacity" dur="6.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.608;0.618;0.832;0.838;1"/></circle>
+<text x="24.0" y="258.0" font-size="9.5" fill="#f0b25a" font-weight="700" letter-spacing="0.9">c402 — when the free tier is exhausted</text>
+<text x="876.0" y="258.0" font-size="8" fill="#7fb8a0" text-anchor="end">paid in COP over rails people already have — no wallet, no crypto, no card</text>
+<rect x="22.0" y="270.0" width="196.0" height="108.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
+<path d="M32.0 270.0 H208.0" stroke="#f0b25a" stroke-width="1.6" opacity=".8"/>
+<text x="33.0" y="293.0" font-size="9.8" fill="#f0b25a" font-weight="700" letter-spacing="0.8">402 · X-402-Challenge</text>
+<text x="33.0" y="314.0" font-size="8.7" fill="#cfe9dc">nonce — UUID v4</text>
+<text x="33.0" y="331.0" font-size="8.7" fill="#cfe9dc">amountCents · calls</text>
+<text x="33.0" y="348.0" font-size="8.7" fill="#cfe9dc">expiresAt · paymentUrl</text>
+<rect class="pl" x="22.0" y="270.0" width="196.0" height="108.0" rx="10" fill="none" stroke="#f0b25a" stroke-width="1.4" opacity="0" style="animation-delay:0.00s"/>
+<rect x="242.0" y="270.0" width="196.0" height="108.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
+<path d="M252.0 270.0 H428.0" stroke="#00e5ff" stroke-width="1.6" opacity=".8"/>
+<text x="253.0" y="293.0" font-size="9.8" fill="#00e5ff" font-weight="700" letter-spacing="0.8">Wompi checkout</text>
+<text x="253.0" y="314.0" font-size="8.7" fill="#cfe9dc">PSE · Nequi · Daviplata</text>
+<text x="253.0" y="331.0" font-size="8.7" fill="#cfe9dc">card · COP only</text>
+<text x="253.0" y="348.0" font-size="8.7" fill="#cfe9dc">no wallet, no crypto</text>
+<rect class="pl" x="242.0" y="270.0" width="196.0" height="108.0" rx="10" fill="none" stroke="#00e5ff" stroke-width="1.4" opacity="0" style="animation-delay:1.38s"/>
+<rect x="462.0" y="270.0" width="196.0" height="108.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
+<path d="M472.0 270.0 H648.0" stroke="#00e5ff" stroke-width="1.6" opacity=".8"/>
+<text x="473.0" y="293.0" font-size="9.8" fill="#00e5ff" font-weight="700" letter-spacing="0.8">webhook → verify</text>
+<text x="473.0" y="314.0" font-size="8.7" fill="#cfe9dc">SHA-256 over the raw body</text>
+<text x="473.0" y="331.0" font-size="8.7" fill="#cfe9dc">amount + currency</text>
+<text x="473.0" y="348.0" font-size="8.7" fill="#cfe9dc">SET … NX claim (atomic)</text>
+<rect class="pl" x="462.0" y="270.0" width="196.0" height="108.0" rx="10" fill="none" stroke="#00e5ff" stroke-width="1.4" opacity="0" style="animation-delay:3.18s"/>
+<rect x="682.0" y="270.0" width="196.0" height="108.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
+<path d="M692.0 270.0 H868.0" stroke="#00ff9c" stroke-width="1.6" opacity=".8"/>
+<text x="693.0" y="293.0" font-size="9.8" fill="#00ff9c" font-weight="700" letter-spacing="0.8">credits → retry</text>
+<text x="693.0" y="314.0" font-size="8.7" fill="#cfe9dc">Neon conditional UPDATE</text>
+<text x="693.0" y="331.0" font-size="8.7" fill="#cfe9dc">… WHERE balance &gt; 0</text>
+<text x="693.0" y="348.0" font-size="8.7" fill="#cfe9dc">retry with the API key → 200</text>
+<rect class="pl" x="682.0" y="270.0" width="196.0" height="108.0" rx="10" fill="none" stroke="#00ff9c" stroke-width="1.4" opacity="0" style="animation-delay:4.98s"/>
+<path id="x-c0" class="edge edgef" d="M220.0 322.0 L239.0 322.0" stroke="#f0b25a" stroke-width="1.4" marker-end="url(#arrA)" opacity="1.0"/>
+<circle class="pk" r="3.2" fill="#f0b25a" opacity="0"><animateMotion dur="6.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.012;0.232;1"><mpath href="#x-c0"/></animateMotion><animate attributeName="opacity" dur="6.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.008;0.018;0.232;0.238;1"/></circle>
+<path id="x-c1" class="edge edgef" d="M440.0 322.0 L459.0 322.0" stroke="#f0b25a" stroke-width="1.4" marker-end="url(#arrA)" opacity="1.0"/>
+<circle class="pk" r="3.2" fill="#f0b25a" opacity="0"><animateMotion dur="6.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.312;0.532;1"><mpath href="#x-c1"/></animateMotion><animate attributeName="opacity" dur="6.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.308;0.318;0.532;0.538;1"/></circle>
+<path id="x-c2" class="edge edgef" d="M660.0 322.0 L679.0 322.0" stroke="#f0b25a" stroke-width="1.4" marker-end="url(#arrA)" opacity="1.0"/>
+<circle class="pk" r="3.2" fill="#f0b25a" opacity="0"><animateMotion dur="6.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.612;0.832;1"><mpath href="#x-c2"/></animateMotion><animate attributeName="opacity" dur="6.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.608;0.618;0.832;0.838;1"/></circle>
+<text x="16.0" y="394.0" font-size="7.8" fill="#3f5a50">verified live 2026-12-19: public GETs 200 · keyed routes 401 without a key · /api/health healthy (db · store · ai · payments · crm)</text>
+</svg>
