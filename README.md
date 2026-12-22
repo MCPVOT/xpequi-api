@@ -17,6 +17,15 @@
 </p>
 
 <p align="center">
+  <a href="https://xpequi.xyz/developers"><strong>Developer portal</strong></a> ·
+  <a href="https://xpequi.xyz/developers/api-ref"><strong>API reference (Swagger)</strong></a> ·
+  <a href="https://xpequi.xyz/spec/openapi.yaml"><strong>OpenAPI 3 spec (live)</strong></a> ·
+  <a href="https://xpequi.xyz/developers/agents"><strong>Agents &amp; MCP</strong></a> ·
+  <a href="https://xpequi.xyz/llms.txt"><strong>llms.txt</strong></a> ·
+  <a href="https://xpequi.xyz/api/health"><strong>Status</strong></a>
+</p>
+
+<p align="center">
   <a href="https://xpequi.xyz"><img src="https://img.shields.io/badge/xpequi.xyz-00e5ff?style=flat-square&logo=vercel&logoColor=white" alt="Website" /></a>
   <a href="https://github.com/MCPVOT/xpequi-api/tree/main/packages/api-client"><img src="https://img.shields.io/badge/TypeScript_SDK-pequi--api--client-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript SDK" /></a>
   <a href="https://pypi.org/project/pequi-api-client/"><img src="https://img.shields.io/badge/Python_SDK-pequi--api--client-3776ab?style=flat-square&logo=python&logoColor=white" alt="PyPI" /></a>
@@ -663,12 +672,13 @@ Report vulnerabilities privately per [`SECURITY.md`](SECURITY.md).
 
 ## Docs & links
 
-- **OpenAPI Spec:** `docs/api/openapi.yaml` — 32 paths · 33 operations, full request/response schemas, importable into Postman
-- **Interactive Docs:** [xpequi.xyz/developers](https://xpequi.xyz/developers) — Swagger UI playground
+- **OpenAPI Spec:** `docs/api/openapi.yaml` — 32 paths · 33 operations, full request/response schemas, importable into Postman · hosted live at [xpequi.xyz/spec/openapi.yaml](https://xpequi.xyz/spec/openapi.yaml)
+- **API Reference (Swagger UI):** [xpequi.xyz/developers/api-ref](https://xpequi.xyz/developers/api-ref) — try every endpoint in the browser
 - **AI Agents Guide:** [xpequi.xyz/developers/agents](https://xpequi.xyz/developers/agents) — MCP setup & best practices
-- **Developer Portal:** [xpequi.xyz/developers](https://xpequi.xyz/developers) — API keys, usage, monitoring
+- **Developer Portal:** [xpequi.xyz/developers](https://xpequi.xyz/developers) — API keys, usage, monitoring, runnable examples
+- **AI / LLM index:** [xpequi.xyz/llms.txt](https://xpequi.xyz/llms.txt) — who Pequi serves, data caveats, citation format · [llms-full.txt](https://xpequi.xyz/llms-full.txt)
 - **Claude Code Integration:** [`docs/claude-code-integration.md`](docs/claude-code-integration.md)
-- **Email:** [contact@xpequi.xyz](mailto:contact@xpequi.xyz)
+- **Email:** [mcpvot@gmail.com](mailto:mcpvot@gmail.com)
 - **Blog:** [xpequi.xyz/blog](https://xpequi.xyz/blog) — Ley 820 guides, Open Finance, c402 protocol
 - **Status:** [xpequi.xyz/api/health](https://xpequi.xyz/api/health) — Live API status
 - **Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
