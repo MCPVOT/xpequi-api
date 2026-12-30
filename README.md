@@ -63,7 +63,7 @@
 
 Colombia's first public real estate data API — built on **Open Finance (Decreto 0368)**. Search properties, query neighborhoods with estratos, get reference prices per m², valuate properties with AVM, and access live financial indicators (UVR/IPC) from Banco de la Republica.
 
-**39 public paths · 41 operations** in [`docs/api/openapi.yaml`](docs/api/openapi.yaml) (mirrored from the app's canonical spec on 2026-12-30, version `1.22.0-1230`). The app serves **44 `/api/v1` paths · 49 operations**; what the OpenAPI file does not cover is session-only or not yet keyed: 2 blog-share routes, 3 webhook routes and `PUT`/`DELETE` on `/api/v1/contracts/{id}` — the full matrix is in [`docs/API-AUTH-AUDIT.md`](docs/API-AUTH-AUDIT.md).
+**42 public paths · 45 operations** in [`docs/api/openapi.yaml`](docs/api/openapi.yaml) (mirrored from the app's canonical spec on 2026-12-30, version `1.22.0-1230`). The app serves **44 `/api/v1` paths · 49 operations**; what the OpenAPI file does not cover is session-only: 2 blog-share routes and `PUT`/`DELETE` on `/api/v1/contracts/{id}` — the full matrix is in [`docs/API-AUTH-AUDIT.md`](docs/API-AUTH-AUDIT.md).
 
 **Live status.** Last live probe: **2026-12-19** — public GET routes answered `200` without a key, keyed routes `401` without one, and `/api/health` reported `healthy` (database, store, ai, payments, crm). Since **2026-12-25** the Vercel Hobby deployment is paused (`HTTP 402 · DEPLOYMENT_DISABLED`), so no live probe is possible until it is unpaused; the surface numbers above are counted from the app's route table, not from a live probe. One gap from the 2026-12-19 probe still open: `POST /api/v1/bank-verification` answered `500` before its auth check when called keyless.
 
@@ -85,6 +85,7 @@ Colombia's first public real estate data API — built on **Open Finance (Decret
 | Upload files | `POST /api/v1/upload` | API Key |
 | Monitoring & usage | `GET /api/v1/monitoring/*` (latency, errors, uptime, usage) | API Key |
 | **c402 monetization** — HTTP 402 Payment Required | `GET /api/v1/credits` `POST /api/v1/credits/purchase` | API Key |
+| Webhook endpoints (HMAC-SHA256) | `GET/POST /api/v1/webhooks/endpoints` `DELETE /api/v1/webhooks/endpoints/{id}` `POST /api/v1/webhooks/endpoints/{id}/test` | API Key · `webhooks:manage` |
 
 ---
 
@@ -187,12 +188,12 @@ All endpoints live under `https://xpequi.xyz/api/v1/`. Full request/response sch
 
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| `POST` | `/api/v1/webhooks/endpoints` | Create webhook (HMAC-SHA256 signed) | User session |
-| `GET` | `/api/v1/webhooks/endpoints` | List registered webhooks | User session |
-| `DELETE` | `/api/v1/webhooks/endpoints/{id}` | Unregister webhook | User session |
-| `POST` | `/api/v1/webhooks/endpoints/{id}/test` | Test webhook delivery | User session |
+| `POST` | `/api/v1/webhooks/endpoints` | Create webhook (HMAC-SHA256 signed; secret shown once) | API Key · `webhooks:manage` |
+| `GET` | `/api/v1/webhooks/endpoints` | List registered webhooks | API Key · `webhooks:manage` |
+| `DELETE` | `/api/v1/webhooks/endpoints/{id}` | Unregister webhook | API Key · `webhooks:manage` |
+| `POST` | `/api/v1/webhooks/endpoints/{id}/test` | Test webhook delivery | API Key · `webhooks:manage` |
 
-> Webhooks are managed from the web app session today; they do **not** accept `pk_live_…` API keys yet (open gap, see [`docs/API-AUTH-AUDIT.md`](docs/API-AUTH-AUDIT.md)).
+> Webhooks accept API keys (`webhooks:manage`, included in AGENTE/CONJUNTO/ENTERPRISE tiers) since 2026-12-30; the web app session keeps working on `/api/webhooks/endpoints*`.
 
 ### Blog share
 
@@ -691,7 +692,7 @@ Report vulnerabilities privately per [`SECURITY.md`](SECURITY.md).
 
 ## Docs & links
 
-- **OpenAPI Spec:** `docs/api/openapi.yaml` — 39 public paths · 41 operations (legal corpus included), full request/response schemas, importable into Postman · hosted live at [xpequi.xyz/spec/openapi.yaml](https://xpequi.xyz/spec/openapi.yaml)
+- **OpenAPI Spec:** `docs/api/openapi.yaml` — 42 public paths · 45 operations (legal corpus + webhooks included), full request/response schemas, importable into Postman · hosted live at [xpequi.xyz/spec/openapi.yaml](https://xpequi.xyz/spec/openapi.yaml)
 - **API Reference (Swagger UI):** [xpequi.xyz/developers/api-ref](https://xpequi.xyz/developers/api-ref) — try every endpoint in the browser
 - **AI Agents Guide:** [xpequi.xyz/developers/agents](https://xpequi.xyz/developers/agents) — MCP setup & best practices
 - **Developer Portal:** [xpequi.xyz/developers](https://xpequi.xyz/developers) — API keys, usage, monitoring, runnable examples

@@ -108,5 +108,5 @@
 <circle class="pk" r="3.2" fill="#f0b25a" opacity="0"><animateMotion dur="6.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.312;0.532;1"><mpath href="#x-c1"/></animateMotion><animate attributeName="opacity" dur="6.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.308;0.318;0.532;0.538;1"/></circle>
 <path id="x-c2" class="edge edgef" d="M660.0 322.0 L679.0 322.0" stroke="#f0b25a" stroke-width="1.4" marker-end="url(#arrA)" opacity="1.0"/>
 <circle class="pk" r="3.2" fill="#f0b25a" opacity="0"><animateMotion dur="6.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.612;0.832;1"><mpath href="#x-c2"/></animateMotion><animate attributeName="opacity" dur="6.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.608;0.618;0.832;0.838;1"/></circle>
-<text x="16.0" y="394.0" font-size="7.8" fill="#3f5a50">route table 2026-12-30: 44 paths · 49 ops · public spec 39 paths · 41 ops · last live probe 2026-12-19 · xpequi.xyz paused (402) since 2026-12-25</text>
+<text x="16.0" y="394.0" font-size="7.8" fill="#3f5a50">route table 2026-12-30: 44 paths · 49 ops · public spec 42 paths · 45 ops · last live probe 2026-12-19 · xpequi.xyz paused (402) since 2026-12-25</text>
 </svg>

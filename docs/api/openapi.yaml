@@ -84,6 +84,8 @@ tags:
   - name: Legal
     description: Legal corpus API — Ley 820/2003, Ley 675/2001 (verbatim articles,
       cited answers, calculators)
+  - name: Webhooks
+    description: Webhook endpoints — HMAC-SHA256 signed deliveries (scope webhooks:manage)
 paths:
   /api/v1/properties:
     get:
@@ -1015,6 +1017,161 @@ paths:
       responses:
         "200":
           description: Visita agendada
+  /api/v1/webhooks/endpoints:
+    get:
+      tags:
+        - Webhooks
+      summary: Listar webhooks
+      description: Lista los endpoints de webhook del dueño de la API key. Requiere
+        scope `webhooks:manage`.
+      operationId: listWebhooks
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Endpoints del usuario (más recientes primero)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WebhookEndpoint"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+    post:
+      tags:
+        - Webhooks
+      summary: Crear webhook
+      description: >
+        Registra un endpoint HTTPS (guardia SSRF: sin loopback/privadas). El
+        `secret` HMAC-SHA256
+
+        se devuelve **una sola vez**. Requiere scope `webhooks:manage`.
+      operationId: createWebhook
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - url
+                - events
+              properties:
+                url:
+                  type: string
+                  format: uri
+                events:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                      - property.created
+                      - property.updated
+                      - contract.created
+                      - contract.signed
+                      - payment.completed
+                      - visit.scheduled
+      responses:
+        "201":
+          description: Endpoint creado (secret incluido una única vez)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/WebhookEndpointCreated"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /api/v1/webhooks/endpoints/{id}:
+    delete:
+      tags:
+        - Webhooks
+      summary: Eliminar webhook
+      description: Elimina un endpoint del dueño de la API key. Requiere scope
+        `webhooks:manage`.
+      operationId: deleteWebhook
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Eliminado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: El webhook pertenece a otro usuario
+        "404":
+          description: Endpoint no encontrado
+  /api/v1/webhooks/endpoints/{id}/test:
+    post:
+      tags:
+        - Webhooks
+      summary: Probar webhook
+      description: Envía un evento de prueba firmado al endpoint. Requiere scope
+        `webhooks:manage`.
+      operationId: testWebhook
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Resultado de la entrega de prueba
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      success:
+                        type: boolean
+                      statusCode:
+                        type: integer
+                        nullable: true
+                      error:
+                        type: string
+                        nullable: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: El webhook pertenece a otro usuario
+        "404":
+          description: Endpoint no encontrado
   /api/v1/legal/search:
     get:
       tags:
@@ -1659,6 +1816,41 @@ components:
         details:
           type: object
           description: Detalles adicionales (errores de validación, etc.)
+    WebhookEndpoint:
+      type: object
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+          format: uri
+        events:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        lastDelivery:
+          type: string
+          format: date-time
+          nullable: true
+        lastStatus:
+          type: integer
+          nullable: true
+        lastError:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    WebhookEndpointCreated:
+      allOf:
+        - $ref: "#/components/schemas/WebhookEndpoint"
+        - type: object
+          properties:
+            secret:
+              type: string
+              description: Secreto HMAC-SHA256 — solo se devuelve en la respuesta de creación
     LegalCitation:
       type: object
       properties:
