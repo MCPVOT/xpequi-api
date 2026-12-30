@@ -495,6 +495,7 @@ paths:
       summary: Plantillas de contratos
       description: Lista plantillas de contratos disponibles
       operationId: listContractTemplates
+      security: []
       responses:
         "200":
           description: Plantillas disponibles
@@ -515,6 +516,63 @@ paths:
       responses:
         "200":
           description: Detalle del contrato
+    put:
+      tags:
+        - Contracts
+      summary: Actualizar contrato
+      description: Actualiza un contrato en borrador (título, descripción, datos de
+        plantilla y expiración)
+      operationId: updateContract
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                templateData:
+                  type: object
+                  additionalProperties: true
+                title:
+                  type: string
+                  nullable: true
+                  maxLength: 200
+                description:
+                  type: string
+                  nullable: true
+                  maxLength: 4000
+                expiresAt:
+                  type: string
+                  format: date-time
+                  nullable: true
+      responses:
+        "200":
+          description: Contrato actualizado
+    delete:
+      tags:
+        - Contracts
+      summary: Eliminar contrato
+      description: Elimina un contrato en borrador creado por el usuario
+      operationId: deleteContract
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Contrato eliminado
   /api/v1/contracts/{id}/sign:
     post:
       tags:

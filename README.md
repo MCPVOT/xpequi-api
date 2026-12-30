@@ -63,7 +63,7 @@
 
 Colombia's first public real estate data API — built on **Open Finance (Decreto 0368)**. Search properties, query neighborhoods with estratos, get reference prices per m², valuate properties with AVM, and access live financial indicators (UVR/IPC) from Banco de la Republica.
 
-**42 public paths · 45 operations** in [`docs/api/openapi.yaml`](docs/api/openapi.yaml) (mirrored from the app's canonical spec on 2026-12-30, version `1.22.0-1230`). The app serves **44 `/api/v1` paths · 49 operations**; what the OpenAPI file does not cover is session-only: 2 blog-share routes and `PUT`/`DELETE` on `/api/v1/contracts/{id}` — the full matrix is in [`docs/API-AUTH-AUDIT.md`](docs/API-AUTH-AUDIT.md).
+**42 public paths · 47 operations** in [`docs/api/openapi.yaml`](docs/api/openapi.yaml) (mirrored from the app's canonical spec on 2026-12-30, version `1.22.0-1230`). The app serves **44 `/api/v1` paths · 49 operations**; the only operations the OpenAPI file does not cover are the 2 session-only blog-share routes — the full matrix is in [`docs/API-AUTH-AUDIT.md`](docs/API-AUTH-AUDIT.md).
 
 **Live status.** Last live probe: **2026-12-19** — public GET routes answered `200` without a key, keyed routes `401` without one, and `/api/health` reported `healthy` (database, store, ai, payments, crm). Since **2026-12-25** the Vercel Hobby deployment is paused (`HTTP 402 · DEPLOYMENT_DISABLED`), so no live probe is possible until it is unpaused; the surface numbers above are counted from the app's route table, not from a live probe. One gap from the 2026-12-19 probe still open: `POST /api/v1/bank-verification` answered `500` before its auth check when called keyless.
 
@@ -130,15 +130,19 @@ All endpoints live under `https://xpequi.xyz/api/v1/`. Full request/response sch
 
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| `GET` | `/api/v1/contracts` | List generated contracts | User session |
-| `POST` | `/api/v1/contracts` | Generate Ley 820 rental contract | API Key |
-| `GET` | `/api/v1/contracts/{id}` | Retrieve a generated contract | User session |
-| `PUT` | `/api/v1/contracts/{id}` | Update a draft contract (or cancel while unsigned) | User session |
-| `DELETE` | `/api/v1/contracts/{id}` | Delete a contract | User session |
+| `GET` | `/api/v1/contracts` | List generated contracts | API Key · `contracts:write` |
+| `POST` | `/api/v1/contracts` | Generate Ley 820 rental contract | API Key · `contracts:write` |
+| `GET` | `/api/v1/contracts/{id}` | Retrieve a generated contract | API Key · `contracts:write` |
+| `PUT` | `/api/v1/contracts/{id}` | Update a draft contract (or cancel while unsigned) | API Key · `contracts:write` |
+| `DELETE` | `/api/v1/contracts/{id}` | Delete a contract | API Key · `contracts:write` |
+| `POST` | `/api/v1/contracts/{id}/sign` | Sign a generated contract | API Key · `contracts:write` |
+| `POST` | `/api/v1/contracts/analyze` | Analyse a PDF/TXT contract for Ley 820 compliance | API Key · `contracts:write` |
+| `POST` | `/api/v1/contracts/generate` | Generate a full Ley 820 contract | API Key · `contracts:write` |
+| `GET` | `/api/v1/contracts/templates` | Static template catalogue | — |
 | `POST` | `/api/v1/payments` | Create Wompi payment (PSE, Nequi, Daviplata, card) | API Key |
 | `GET` | `/api/v1/payments/{id}` | Check payment status | API Key |
 
-> Contract read/edit/sign/analyze/generate/templates currently authenticate with the **web session** (cookie or Bearer session token), not with a `pk_live_…` API key. Keyed access for those handlers is an open gap — see [`docs/API-AUTH-AUDIT.md`](docs/API-AUTH-AUDIT.md).
+> Contract routes under `/api/v1/contracts*` require an API key since 2026-12-30: writes (`POST`/`PUT`/`DELETE`, sign, analyze, generate) need `contracts:write`; reads accept `contracts:read` or `contracts:write`. Same-tier rate limits apply (FREE 10 / AGENTE 30 / CONJUNTO 60 / CONJUNTO_450 100 / CONSTRUCTORA 200 / ENTERPRISE 200). `GET /api/v1/contracts/templates` is public. The web-app copies of these handlers under `/api/contracts/*` keep the NextAuth session — see [`docs/API-AUTH-AUDIT.md`](docs/API-AUTH-AUDIT.md).
 
 ### Complexes (Conjuntos Residenciales)
 
@@ -692,7 +696,7 @@ Report vulnerabilities privately per [`SECURITY.md`](SECURITY.md).
 
 ## Docs & links
 
-- **OpenAPI Spec:** `docs/api/openapi.yaml` — 42 public paths · 45 operations (legal corpus + webhooks included), full request/response schemas, importable into Postman · hosted live at [xpequi.xyz/spec/openapi.yaml](https://xpequi.xyz/spec/openapi.yaml)
+- **OpenAPI Spec:** `docs/api/openapi.yaml` — 42 public paths · 47 operations (legal corpus, webhooks, contracts PUT/DELETE included), full request/response schemas, importable into Postman · hosted live at [xpequi.xyz/spec/openapi.yaml](https://xpequi.xyz/spec/openapi.yaml)
 - **API Reference (Swagger UI):** [xpequi.xyz/developers/api-ref](https://xpequi.xyz/developers/api-ref) — try every endpoint in the browser
 - **AI Agents Guide:** [xpequi.xyz/developers/agents](https://xpequi.xyz/developers/agents) — MCP setup & best practices
 - **Developer Portal:** [xpequi.xyz/developers](https://xpequi.xyz/developers) — API keys, usage, monitoring, runnable examples
