@@ -1,49 +1,61 @@
 openapi: 3.0.3
 info:
   title: Pequi API — Colombia Real Estate API
-  description: |
+  description: >
     La primera API pública de datos inmobiliarios de Colombia.
+
     Propiedades, barrios, precios de referencia, contratos Ley 820, pagos Wompi,
+
     geocodificación, verificación bancaria Prometeo (Open Finance Decreto 0368),
-    UVR/IPC Banco de la República, tasas hipotecarias Superfinanciera, y valuación
+
+    UVR/IPC Banco de la República, tasas hipotecarias Superfinanciera, y
+    valuación
+
     automatizada (AVM) para Ibagué y Bogotá.
 
+
     ## Authentication
+
     Las rutas GET públicas no requieren autenticación.
+
     Para rutas protegidas, incluye el header:
+
     ```
+
     Authorization: Bearer pk_live_<tu_api_key>
+
     ```
-    Genera tu API key en https://xpequi.xyz/user/api-keys
+
+    Genera tu API key en https://xpequi.xyz/developers
+
 
     ## Rate Limits
+
     | Tier   | RPM  | Daily |
+
     |--------|------|-------|
+
     | FREE   | 30   | 150   |
+
     | AGENTE | 100  | 1,000 |
+
     | CONJUNTO | 300 | 5,000 |
+
     | ENTERPRISE | 1,000 | 999,999 |
 
-    ## Prepaid Credits (c402)
-    Si excedes tu cuota FREE, puedes usar créditos prepago.
-    Compra paquetes desde $2,500 COP vía PSE/Nequi.
 
-    [Developer Portal](https://xpequi.xyz/developers)
-    [AI Agents Guide](https://xpequi.xyz/developers/agents)
-    [Structured Error Reference](https://xpequi.xyz/developers/guides#errores)
-    [Precios y Planes](https://xpequi.xyz/precios)
-    [Open Finance Decreto 0368](https://xpequi.xyz/blog/open-finance-decreto-0368)
+    ## Prepaid Credits (c402)
+
+    Si excedes tu cuota FREE, puedes usar créditos prepago.
+
+    Compra paquetes desde $2,500 COP vía PSE/Nequi.
   contact:
     name: Pequi Team
     url: https://xpequi.xyz
-  version: 1.16.0
-
+  version: 1.22.0-1230
 servers:
-  - url: https://xpequi.xyz/api/v1
-    description: Production API v1
   - url: https://xpequi.xyz
-    description: Production API (root)
-
+    description: Production API
 tags:
   - name: Properties
     description: Property listings, search, and benchmarks
@@ -69,17 +81,14 @@ tags:
     description: Prepaid credit system (c402)
   - name: Blog
     description: Blog sharing rewards
-
-# Global security: all endpoints require the c402 API key by default.
-# Public endpoints override with `security: []` at the operation level.
-security:
-  - ApiKeyAuth: []
-
+  - name: Legal
+    description: Legal corpus API — Ley 820/2003, Ley 675/2001 (verbatim articles,
+      cited answers, calculators)
 paths:
-  # ── Properties ──
-  /properties:
+  /api/v1/properties:
     get:
-      tags: [Properties]
+      tags:
+        - Properties
       summary: Buscar propiedades
       description: |
         Lista propiedades con filtros por ciudad, tipo, precio, barrio, etc.
@@ -88,46 +97,75 @@ paths:
       parameters:
         - name: city
           in: query
-          schema: { type: string, enum: [ibague, bogota], default: ibague }
+          schema:
+            type: string
+            enum:
+              - ibague
+              - bogota
+            default: ibague
           description: Ciudad
         - name: tipo
           in: query
-          schema: { type: string, enum: [APARTMENT, HOUSE, COMMERCIAL, LAND, FARM, ROOM] }
+          schema:
+            type: string
+            enum:
+              - APARTMENT
+              - HOUSE
+              - COMMERCIAL
+              - LAND
+              - FARM
+              - ROOM
           description: Tipo de propiedad
         - name: operacion
           in: query
-          schema: { type: string, enum: [venta, arriendo] }
+          schema:
+            type: string
+            enum:
+              - venta
+              - arriendo
           description: Tipo de operación
         - name: barrio
           in: query
-          schema: { type: string }
+          schema:
+            type: string
           description: Barrio (búsqueda parcial, insensitive)
         - name: precio_min
           in: query
-          schema: { type: number }
+          schema:
+            type: number
           description: Precio mínimo COP
         - name: precio_max
           in: query
-          schema: { type: number }
+          schema:
+            type: number
           description: Precio máximo COP
         - name: cuartos
           in: query
-          schema: { type: integer, minimum: 0 }
+          schema:
+            type: integer
+            minimum: 0
           description: Mínimo número de cuartos
         - name: banos
           in: query
-          schema: { type: integer, minimum: 0 }
+          schema:
+            type: integer
+            minimum: 0
           description: Mínimo número de baños
         - name: limit
           in: query
-          schema: { type: integer, default: 20, maximum: 100 }
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
           description: Resultados por página
         - name: page
           in: query
-          schema: { type: integer, default: 1 }
+          schema:
+            type: integer
+            default: 1
           description: Número de página
       responses:
-        '200':
+        "200":
           description: Lista de propiedades
           content:
             application/json:
@@ -137,18 +175,35 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/PropertySummary'
+                      $ref: "#/components/schemas/PropertySummary"
                   meta:
-                    $ref: '#/components/schemas/PaginationMeta'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '500':
-          $ref: '#/components/responses/InternalError'
-
-  # ── Neighborhoods ──
-  /barrios:
+                    $ref: "#/components/schemas/PaginationMeta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/properties/feed:
     get:
-      tags: [Neighborhoods]
+      tags:
+        - Properties
+      summary: Feed de propiedades recientes
+      operationId: propertyFeed
+      responses:
+        "200":
+          description: Propiedades recientes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PropertySummary"
+  /api/v1/barrios:
+    get:
+      tags:
+        - Neighborhoods
       summary: Listar barrios
       description: |
         Lista todos los barrios de una ciudad con estrato y coordenadas.
@@ -157,10 +212,15 @@ paths:
       parameters:
         - name: city
           in: query
-          schema: { type: string, enum: [ibague, bogota], default: ibague }
+          schema:
+            type: string
+            enum:
+              - ibague
+              - bogota
+            default: ibague
           description: Ciudad
       responses:
-        '200':
+        "200":
           description: Lista de barrios
           content:
             application/json:
@@ -170,23 +230,28 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Barrio'
+                      $ref: "#/components/schemas/Barrio"
                   meta:
                     type: object
                     properties:
-                      total: { type: integer }
-                      city: { type: string }
-                      localities: { type: integer }
-                      beta: { type: boolean }
-
-  /bogota/upz:
+                      total:
+                        type: integer
+                      city:
+                        type: string
+                      localities:
+                        type: integer
+                      beta:
+                        type: boolean
+  /api/v1/bogota/upz:
     get:
-      tags: [Neighborhoods]
+      tags:
+        - Neighborhoods
       summary: UPZ de Bogotá
-      description: 117 UPZ (Unidades de Planeamiento Zonal) con uso de suelo, alturas, TransMilenio
+      description: 117 UPZ (Unidades de Planeamiento Zonal) con uso de suelo, alturas,
+        TransMilenio
       operationId: listUpz
       responses:
-        '200':
+        "200":
           description: Lista de UPZ
           content:
             application/json:
@@ -196,26 +261,36 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Upz'
-
-  /bogota/cadastral:
+                      $ref: "#/components/schemas/Upz"
+  /api/v1/bogota/cadastral:
     get:
-      tags: [Neighborhoods]
+      tags:
+        - Neighborhoods
       summary: Avalúo catastral Bogotá
-      description: Valores de avalúo catastral IGAC por localidad y estrato. Requiere parámetro localidad.
+      description: Valores de avalúo catastral IGAC por localidad y estrato. Requiere
+        parámetro localidad.
       operationId: getCadastral
       parameters:
         - name: localidad
           in: query
           required: true
-          schema: { type: string }
+          schema:
+            type: string
           description: Localidad de Bogotá (ej. Usaquen, Chapinero, Suba)
         - name: estrato
           in: query
-          schema: { type: integer, enum: [1, 2, 3, 4, 5, 6] }
+          schema:
+            type: integer
+            enum:
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+              - 6
           description: Filtrar por estrato (opcional)
       responses:
-        '200':
+        "200":
           description: Avalúos catastrales
           content:
             application/json:
@@ -225,16 +300,16 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/CadastralValuation'
-
-  # ── Valuation ──
-  /avm:
+                      $ref: "#/components/schemas/CadastralValuation"
+  /api/v1/avm:
     post:
-      tags: [Valuation]
+      tags:
+        - Valuation
       summary: Valuación automatizada (AVM)
       description: |
         Calcula el valor estimado de una propiedad usando modelo heurístico
         basado en área, estrato, tipo y ajustes. Incluye comparables de la DB.
+        Modelo ML en desarrollo — actualmente modo heurístico.
       operationId: estimatePropertyValue
       security:
         - ApiKeyAuth: []
@@ -243,9 +318,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AvmRequest'
+              $ref: "#/components/schemas/AvmRequest"
       responses:
-        '200':
+        "200":
           description: Valor estimado
           content:
             application/json:
@@ -253,15 +328,15 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/AvmResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-
-  /avm/bulk:
+                    $ref: "#/components/schemas/AvmResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /api/v1/avm/bulk:
     post:
-      tags: [Valuation]
+      tags:
+        - Valuation
       summary: AVM masivo
       description: Valuación de múltiples propiedades en una sola llamada
       operationId: bulkAvm
@@ -277,32 +352,43 @@ paths:
                 properties:
                   type: array
                   items:
-                    $ref: '#/components/schemas/AvmRequest'
+                    $ref: "#/components/schemas/AvmRequest"
       responses:
-        '200':
+        "200":
           description: Valuaciones masivas
-
-  /benchmarks:
+  /api/v1/benchmarks:
     get:
-      tags: [Valuation]
+      tags:
+        - Valuation
       summary: Precios de referencia
       description: Precio por m² de mercado por barrio, tipo y estrato
       operationId: getBenchmarks
       parameters:
         - name: barrio
           in: query
-          schema: { type: string }
+          schema:
+            type: string
           description: Barrio
         - name: tipo
           in: query
-          schema: { type: string, enum: [apartamento, casa, local, lote] }
+          schema:
+            type: string
+            enum:
+              - apartamento
+              - casa
+              - local
+              - lote
           description: Tipo de propiedad
         - name: city
           in: query
-          schema: { type: string, enum: [ibague, bogota] }
+          schema:
+            type: string
+            enum:
+              - ibague
+              - bogota
           description: Ciudad
       responses:
-        '200':
+        "200":
           description: Benchmarks de precios
           content:
             application/json:
@@ -312,23 +398,25 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Benchmark'
-
-  # ── Geocoding ──
-  /geocode:
+                      $ref: "#/components/schemas/Benchmark"
+  /api/v1/geocode:
     get:
-      tags: [Geocoding]
+      tags:
+        - Geocoding
       summary: Geocodificar dirección
-      description: Convierte una dirección colombiana en coordenadas (lat/lng) vía Nominatim/OSM
+      description: Convierte una dirección colombiana en coordenadas (lat/lng) vía
+        Nominatim/OSM
       operationId: geocode
       parameters:
         - name: address
           in: query
           required: true
-          schema: { type: string, minLength: 3 }
-          description: Dirección (ej. "Calle 10 #3-15 Ibagué")
+          schema:
+            type: string
+            minLength: 3
+          description: Dirección (ej. "Calle 10
       responses:
-        '200':
+        "200":
           description: Coordenadas
           content:
             application/json:
@@ -337,28 +425,29 @@ paths:
                 properties:
                   data:
                     nullable: true
-                    $ref: '#/components/schemas/GeocodeResult'
+                    $ref: "#/components/schemas/GeocodeResult"
                   meta:
                     type: object
                     properties:
-                      found: { type: boolean }
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  # ── Contracts ──
-  /contracts:
+                      found:
+                        type: boolean
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/v1/contracts:
     get:
-      tags: [Contracts]
+      tags:
+        - Contracts
       summary: Listar contratos
       description: Lista contratos de arrendamiento generados por el usuario
       operationId: listContracts
       security:
         - ApiKeyAuth: []
       responses:
-        '200':
+        "200":
           description: Lista de contratos
     post:
-      tags: [Contracts]
+      tags:
+        - Contracts
       summary: Generar contrato
       description: Genera un contrato de arrendamiento Ley 820/2003
       operationId: createContract
@@ -369,31 +458,82 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ContractRequest'
+              $ref: "#/components/schemas/ContractRequest"
       responses:
-        '200':
+        "200":
           description: Contrato generado
-
-  /contracts/{id}:
+  /api/v1/contracts/analyze:
+    post:
+      tags:
+        - Contracts
+      summary: Analizar contrato
+      description: Analiza un contrato existente en PDF/TXT para cumplimiento Ley 820
+      operationId: analyzeContract
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Análisis de contrato
+  /api/v1/contracts/generate:
+    post:
+      tags:
+        - Contracts
+      summary: Generar contrato avanzado
+      description: Genera contrato con todas las cláusulas Ley 820/2003
+      operationId: generateFullContract
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Contrato generado
+  /api/v1/contracts/templates:
     get:
-      tags: [Contracts]
+      tags:
+        - Contracts
+      summary: Plantillas de contratos
+      description: Lista plantillas de contratos disponibles
+      operationId: listContractTemplates
+      responses:
+        "200":
+          description: Plantillas disponibles
+  /api/v1/contracts/{id}:
+    get:
+      tags:
+        - Contracts
       summary: Detalle de contrato
       operationId: getContract
       parameters:
         - name: id
           in: path
           required: true
-          schema: { type: string }
+          schema:
+            type: string
       security:
         - ApiKeyAuth: []
       responses:
-        '200':
+        "200":
           description: Detalle del contrato
-
-  # ── Payments ──
-  /payments:
+  /api/v1/contracts/{id}/sign:
     post:
-      tags: [Payments]
+      tags:
+        - Contracts
+      summary: Firmar contrato
+      operationId: signContract
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Contrato firmado
+  /api/v1/payments:
+    post:
+      tags:
+        - Payments
       summary: Crear pago
       description: Crea un pago Wompi para suscripciones API
       operationId: createPayment
@@ -411,16 +551,18 @@ paths:
                   description: Monto en COP
                 concept:
                   type: string
-                  enum: [subscription, credits]
+                  enum:
+                    - subscription
+                    - credits
                 plan:
                   type: string
       responses:
-        '200':
+        "200":
           description: Pago creado
-
-  /payments/{id}:
+  /api/v1/payments/{id}:
     get:
-      tags: [Payments]
+      tags:
+        - Payments
       summary: Estado del pago
       description: Consulta el estado de un pago Wompi
       operationId: getPaymentStatus
@@ -428,17 +570,17 @@ paths:
         - name: id
           in: path
           required: true
-          schema: { type: string }
+          schema:
+            type: string
       security:
         - ApiKeyAuth: []
       responses:
-        '200':
+        "200":
           description: Estado del pago
-
-  # ── Fintech ──
-  /bank-verification:
+  /api/v1/bank-verification:
     post:
-      tags: [Fintech]
+      tags:
+        - Fintech
       summary: Verificar cuenta bancaria
       description: |
         Verifica una cuenta bancaria colombiana vía Prometeo (Open Finance).
@@ -451,21 +593,22 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/BankVerificationRequest'
+              $ref: "#/components/schemas/BankVerificationRequest"
       responses:
-        '200':
+        "200":
           description: Resultado de verificación
-
-  /uvr:
+  /api/v1/uvr:
     get:
-      tags: [Fintech]
+      tags:
+        - Fintech
       summary: UVR actual
       description: |
         Unidad de Valor Real — indicador diario del Banco de la República.
         Usado para ajustes de canon de arrendamiento según Ley 820/2003.
+        Datos en vivo vía BanRep MCP con cache de 1h en Redis.
       operationId: getCurrentUVR
       responses:
-        '200':
+        "200":
           description: UVR actual
           content:
             application/json:
@@ -473,24 +616,29 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/UvrResponse'
-
-  /ipc:
+                    $ref: "#/components/schemas/UvrResponse"
+  /api/v1/ipc:
     get:
-      tags: [Fintech]
+      tags:
+        - Fintech
       summary: IPC anual
       description: Inflación anual (IPC) del Banco de la República para incrementos de canon
       operationId: getAnnualIPC
       responses:
-        '200':
+        "200":
           description: IPC anual
-
-  /rent-increase:
+  /api/v1/rent-increase:
     post:
-      tags: [Fintech]
+      tags:
+        - Fintech
       summary: Calcular incremento de arriendo
-      description: |
-        Calcula el incremento legal máximo de canon según IPC + Ley 820/2003.
+      description: >
+        Calcula el incremento legal máximo de canon (Ley 820/2003 art. 20): 100
+        % del IPC del
+
+        año calendario anterior (DANE), solo cada 12 meses y con aviso previo.
+
+        Usa el IPC de año cerrado (5.10 % para 2026), no el IPC interanual.
       operationId: calculateRentIncrease
       requestBody:
         required: true
@@ -505,37 +653,60 @@ paths:
                 monthsSinceLastIncrease:
                   type: integer
                   default: 12
+                  description: Meses desde el último incremento
+                year:
+                  type: integer
+                  description: Año del reajuste (por defecto el año actual en Colombia)
+                ipc:
+                  type: number
+                  description: Porcentaje explícito; se usa solo si se envía (por defecto el tope
+                    legal)
       responses:
-        '200':
+        "200":
           description: Incremento calculado
-
-  /mortgage-rates:
+        "503":
+          description: El IPC del año anterior aún no está publicado; envía ipc
+            explícitamente
+  /api/v1/mortgage-rates:
     get:
-      tags: [Fintech]
+      tags:
+        - Fintech
       summary: Tasas hipotecarias
       description: |
         34 productos hipotecarios de 10 bancos colombianos.
         Datos de la Superintendencia Financiera.
+        Incluye calculadora de cuota mensual.
       operationId: getMortgageRates
       parameters:
         - name: bank
           in: query
-          schema: { type: string }
+          schema:
+            type: string
           description: Nombre del banco
         - name: product
           in: query
-          schema: { type: string, enum: [vivienda_nueva, vivienda_usada, vis, remodelacion, lote, leasing] }
+          schema:
+            type: string
+            enum:
+              - vivienda_nueva
+              - vivienda_usada
+              - vis
+              - remodelacion
+              - lote
+              - leasing
           description: Tipo de producto
         - name: amount
           in: query
-          schema: { type: integer }
+          schema:
+            type: integer
           description: Monto del préstamo para calculadora de cuota
         - name: term
           in: query
-          schema: { type: integer }
+          schema:
+            type: integer
           description: Plazo en años para calculadora de cuota
       responses:
-        '200':
+        "200":
           description: Tasas hipotecarias
           content:
             application/json:
@@ -545,58 +716,63 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/MortgageRate'
+                      $ref: "#/components/schemas/MortgageRate"
                   meta:
                     type: object
                     properties:
-                      total: { type: integer }
-                      lowestVis: { type: object, nullable: true }
-                      marketSummary: { type: object, nullable: true }
-                      paymentCalculator: { type: object, nullable: true }
-
-  # ── Complexes ──
-  /complexes:
+                      total:
+                        type: integer
+                      lowestVis:
+                        type: object
+                      marketSummary:
+                        type: object
+                      paymentCalculator:
+                        type: object
+                        nullable: true
+  /api/v1/complexes:
     get:
-      tags: [Complexes]
+      tags:
+        - Complexes
       summary: Listar conjuntos
       description: Lista conjuntos residenciales (Ley 675/2001)
       operationId: listComplexes
       responses:
-        '200':
+        "200":
           description: Lista de conjuntos
-
-  /complexes/{slug}:
+  /api/v1/complexes/{slug}:
     get:
-      tags: [Complexes]
+      tags:
+        - Complexes
       summary: Detalle del conjunto
       operationId: getComplex
       parameters:
         - name: slug
           in: path
           required: true
-          schema: { type: string }
+          schema:
+            type: string
       responses:
-        '200':
+        "200":
           description: Detalle del conjunto
-
-  /complexes/{slug}/units:
+  /api/v1/complexes/{slug}/units:
     get:
-      tags: [Complexes]
+      tags:
+        - Complexes
       summary: Unidades del conjunto
       operationId: getComplexUnits
       parameters:
         - name: slug
           in: path
           required: true
-          schema: { type: string }
+          schema:
+            type: string
       responses:
-        '200':
+        "200":
           description: Unidades disponibles
-
-  # ── AI ──
-  /chat:
+  /api/v1/chat:
     post:
-      tags: [AI]
+      tags:
+        - AI
       summary: Chat con IA inmobiliaria
       description: |
         Chat con agente IA especializado en bienes raíces colombianos.
@@ -620,15 +796,17 @@ paths:
                   description: ID de conversación existente (opcional)
                 city:
                   type: string
-                  enum: [ibague, bogota]
+                  enum:
+                    - ibague
+                    - bogota
                   description: Ciudad de contexto
       responses:
-        '200':
+        "200":
           description: Respuesta del asistente
-
-  /upload:
+  /api/v1/upload:
     post:
-      tags: [AI]
+      tags:
+        - AI
       summary: Subir archivo
       description: Sube archivos (PDF, imágenes) máximo 5MB
       operationId: uploadFile
@@ -646,20 +824,19 @@ paths:
                   format: binary
                   description: Archivo (PDF, JPG, PNG, max 5MB)
       responses:
-        '200':
+        "200":
           description: Archivo subido
-
-  # ── Credits ──
-  /credits:
+  /api/v1/credits:
     get:
-      tags: [Credits]
+      tags:
+        - Credits
       summary: Saldo de créditos
       description: Consulta el saldo de créditos prepago y paquetes disponibles
       operationId: getCreditBalance
       security:
         - ApiKeyAuth: []
       responses:
-        '200':
+        "200":
           description: Saldo y paquetes
           content:
             application/json:
@@ -669,19 +846,23 @@ paths:
                   data:
                     type: object
                     properties:
-                      balance: { type: integer }
-                      tier: { type: string }
+                      balance:
+                        type: integer
+                      tier:
+                        type: string
                       packs:
                         type: array
                         items:
                           type: object
                           properties:
-                            calls: { type: integer }
-                            priceCOP: { type: integer }
-
-  /credits/purchase:
+                            calls:
+                              type: integer
+                            priceCOP:
+                              type: integer
+  /api/v1/credits/purchase:
     post:
-      tags: [Credits]
+      tags:
+        - Credits
       summary: Comprar créditos
       description: Compra créditos prepago via Wompi (PSE/Nequi)
       operationId: purchaseCredits
@@ -698,12 +879,12 @@ paths:
                   type: string
                   description: ID del paquete (50, 200, 500, o 1500 calls)
       responses:
-        '200':
+        "200":
           description: URL de pago Wompi
-
-  /subscriptions/api-checkout:
+  /api/v1/subscriptions/api-checkout:
     post:
-      tags: [Credits]
+      tags:
+        - Credits
       summary: Comprar suscripción API
       description: Suscripción mensual AGENTE ($30K/mes) o CONJUNTO ($150K/mes)
       operationId: purchaseSubscription
@@ -718,65 +899,98 @@ paths:
               properties:
                 tier:
                   type: string
-                  enum: [AGENTE, CONJUNTO]
+                  enum:
+                    - AGENTE
+                    - CONJUNTO
                   description: Tier de suscripción
       responses:
-        '200':
+        "200":
           description: URL de pago Wompi
-
-  # ── Monitoring ──
-  /monitoring/latency:
+  /api/v1/monitoring/latency:
     get:
-      tags: [Monitoring]
+      tags:
+        - Monitoring
       summary: Latencia de la API
       description: Latencia P50/P95/P99 por endpoint
       operationId: getLatency
       security:
         - ApiKeyAuth: []
       responses:
-        '200':
+        "200":
           description: Métricas de latencia
-
-  /monitoring/errors:
+  /api/v1/monitoring/errors:
     get:
-      tags: [Monitoring]
+      tags:
+        - Monitoring
       summary: Errores de la API
       description: Desglose de errores 4xx/5xx por endpoint
       operationId: getErrors
       security:
         - ApiKeyAuth: []
       responses:
-        '200':
+        "200":
           description: Métricas de errores
-
-  /monitoring/uptime:
+  /api/v1/monitoring/uptime:
     get:
-      tags: [Monitoring]
+      tags:
+        - Monitoring
       summary: Disponibilidad
       description: Estadísticas de uptime por endpoint
       operationId: getUptime
       security:
         - ApiKeyAuth: []
       responses:
-        '200':
+        "200":
           description: Métricas de uptime
-
-  /monitoring/usage:
+  /api/v1/monitoring/usage:
     get:
-      tags: [Monitoring]
+      tags:
+        - Monitoring
       summary: Uso actual
       description: Llamadas por hora, créditos restantes, tier activo
       operationId: getUsage
       security:
         - ApiKeyAuth: []
       responses:
-        '200':
+        "200":
           description: Uso actual de la API
-
-  # ── Visits ──
-  /visits:
+  /api/v1/visits:
+    get:
+      tags:
+        - Properties
+      summary: Listar visitas
+      description: Lista las visitas del usuario (máximo 50, más recientes primero).
+        Scope `visits:read`.
+      operationId: listVisits
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: propertyId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Visitas del usuario
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  meta:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
     post:
-      tags: [Properties]
+      tags:
+        - Properties
       summary: Agendar visita
       description: Agenda una visita a una propiedad
       operationId: scheduleVisit
@@ -799,30 +1013,275 @@ paths:
                 notes:
                   type: string
       responses:
-        '200':
+        "200":
           description: Visita agendada
-
-  # ── Blog ──
-  /blog-share/claim:
-    post:
-      tags: [Blog]
-      summary: Reclamar créditos por compartir
-      description: Reclama créditos gratis por compartir artículos del blog en redes sociales
-      operationId: claimShareReward
-      responses:
-        '200':
-          description: Créditos reclamados
-
-  /blog-share/stats:
+  /api/v1/legal/search:
     get:
-      tags: [Blog]
-      summary: Estadísticas de recompensas
-      description: Estadísticas de recompensas obtenidas por compartir artículos
-      operationId: getShareStats
-      responses:
-        '200':
-          description: Estadísticas
+      tags:
+        - Legal
+      summary: Buscar artículos del corpus legal
+      description: >
+        Busca en el corpus legal (Ley 820 de 2003, Ley 675 de 2001, …) con
+        ranking BM25 +
 
+        sinónimos + cobertura. Requiere API key con scope `legal:read`.
+      operationId: legalSearch
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 2
+          description: Consulta (mínimo 2 caracteres)
+        - name: law
+          in: query
+          schema:
+            type: string
+          description: Limita a una ley (ley-820, ley-675, LEY_820_2003, "Ley 820")
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 5
+      responses:
+        "200":
+          description: Coincidencias ordenadas por relevancia
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/LegalSearchHit"
+                  meta:
+                    type: object
+                    properties:
+                      as_of:
+                        type: string
+                        format: date
+                      query:
+                        type: string
+                      law:
+                        type: string
+                        nullable: true
+                      lawCode:
+                        type: string
+                        nullable: true
+                      count:
+                        type: integer
+                      limit:
+                        type: integer
+                      corpus:
+                        type: object
+                        properties:
+                          laws:
+                            type: integer
+                          articles:
+                            type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Ley no encontrada
+  /api/v1/legal/article/{law}/{number}:
+    get:
+      tags:
+        - Legal
+      summary: Artículo verbatim con cita y procedencia
+      description: >
+        Devuelve un artículo del corpus con su texto oficial verbatim, cita,
+        vigencia y URL de
+
+        la fuente. `law` acepta ley-820 / LEY_820_2003 / "Ley 820"; `number`
+        acepta 16,
+
+        art-16 o "artículo 16". Requiere scope `legal:read`.
+      operationId: legalArticle
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: law
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: number
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Artículo con cita y metadatos de vigencia
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/LegalCitation"
+                  meta:
+                    type: object
+                    properties:
+                      as_of:
+                        type: string
+                        format: date
+                      law:
+                        type: string
+                      lawCode:
+                        type: string
+                      article:
+                        type: string
+                      vigente:
+                        type: boolean
+                      officialUrl:
+                        type: string
+                      note:
+                        type: string
+                        nullable: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Ley o artículo no encontrado
+  /api/v1/legal/ask:
+    post:
+      tags:
+        - Legal
+      summary: Pregunta legal con respuesta citada (determinista, sin LLM)
+      description: >
+        Responde una pregunta legal con texto verbatim del corpus y citas
+        verificadas, o se
+
+        abstiene explícitamente (`abstain: true` + `reason`). No llama a un LLM.
+
+        Requiere scope `legal:ask` (AGENTE o superior).
+      operationId: legalAsk
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - question
+              properties:
+                question:
+                  type: string
+                  minLength: 5
+                lawCode:
+                  type: string
+                  description: "Opcional: ley-820, ley-675…"
+      responses:
+        "200":
+          description: Respuesta citada o abstención
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/LegalAskResult"
+                  meta:
+                    type: object
+                    properties:
+                      as_of:
+                        type: string
+                        format: date
+                      scope:
+                        type: string
+                      corpus:
+                        type: object
+                        properties:
+                          laws:
+                            type: integer
+                          articles:
+                            type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Ley no encontrada
+  /api/v1/legal/calc:
+    post:
+      tags:
+        - Legal
+      summary: Calculadora legal (rent_increase · canon_cap · uvr · closing_costs)
+      description: >
+        Cálculos legales con datos vigentes (IPC/UVR de Banco de la República).
+        Siempre devuelve
+
+        `{ result, inputs, source, as_of, formula, disclaimer }`. Requiere scope
+        `legal:read`.
+
+        Inputs por tipo: `rent_increase` → `currentRent` (opcional
+        `monthsSinceLastIncrease`,
+
+        `year`); `canon_cap` → `commercialValue` y/o `cadastralValue`; `uvr` →
+        sin inputs;
+
+        `closing_costs` → `salePrice`.
+      operationId: legalCalc
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - type
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - rent_increase
+                    - canon_cap
+                    - uvr
+                    - closing_costs
+                inputs:
+                  type: object
+                  additionalProperties: true
+      responses:
+        "200":
+          description: Resultado del cálculo con fuente y fórmula
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/LegalCalcResponse"
+                  meta:
+                    type: object
+                    properties:
+                      as_of:
+                        type: string
+                        format: date
+                      scope:
+                        type: string
+                      corpus:
+                        type: object
+                        properties:
+                          laws:
+                            type: integer
+                          articles:
+                            type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -830,216 +1289,525 @@ components:
       scheme: bearer
       bearerFormat: pk_live_xxx
       description: |
-        API key generada en https://xpequi.xyz/user/api-keys
+        API key generada en https://xpequi.xyz/developers
         Formato: `pk_live_<32 caracteres hex>`
-
   schemas:
     PropertySummary:
       type: object
       properties:
-        id: { type: string }
-        name: { type: string, nullable: true }
-        address: { type: string, nullable: true }
-        city: { type: string }
-        department: { type: string, nullable: true }
-        propertyType: { type: string, enum: [APARTMENT, HOUSE, COMMERCIAL, LAND, FARM, ROOM] }
-        listingType: { type: string, enum: [SALE, RENT] }
-        bedrooms: { type: integer, nullable: true }
-        bathrooms: { type: integer, nullable: true }
-        area: { type: number, nullable: true }
-        monthlyRent: { type: number, nullable: true }
-        salePrice: { type: number, nullable: true }
-        description: { type: string, nullable: true }
-        latitude: { type: number, nullable: true }
-        longitude: { type: number, nullable: true }
-        images: { type: array, items: { type: string, format: uri } }
-        estrato: { type: integer, nullable: true }
-        createdAt: { type: string, format: date-time }
-
+        id:
+          type: string
+        name:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        city:
+          type: string
+        department:
+          type: string
+          nullable: true
+        propertyType:
+          type: string
+          enum:
+            - APARTMENT
+            - HOUSE
+            - COMMERCIAL
+            - LAND
+            - FARM
+            - ROOM
+        listingType:
+          type: string
+          enum:
+            - SALE
+            - RENT
+        bedrooms:
+          type: integer
+          nullable: true
+        bathrooms:
+          type: integer
+          nullable: true
+        area:
+          type: number
+          nullable: true
+        monthlyRent:
+          type: number
+          nullable: true
+        salePrice:
+          type: number
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        images:
+          type: array
+          items:
+            type: string
+            format: uri
+        estrato:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
     Barrio:
       type: object
       properties:
-        id: { type: string }
-        name: { type: string }
-        estrato: { type: integer }
-        coordinates: { type: object, nullable: true }
-        location: { type: string, nullable: true }
-        description: { type: string }
-        locality: { type: string, nullable: true }
-        upz: { type: string, nullable: true }
-
+        id:
+          type: string
+        name:
+          type: string
+        estrato:
+          type: integer
+        coordinates:
+          type: object
+          nullable: true
+        location:
+          type: string
+          nullable: true
+        description:
+          type: string
+        locality:
+          type: string
+          nullable: true
+        upz:
+          type: string
+          nullable: true
     Upz:
       type: object
       properties:
-        id: { type: string }
-        name: { type: string }
-        locality: { type: string }
-        landUse: { type: string }
-        maxHeight: { type: integer }
-        hasTransMilenio: { type: boolean }
-
+        id:
+          type: string
+        name:
+          type: string
+        locality:
+          type: string
+        landUse:
+          type: string
+        maxHeight:
+          type: integer
+        hasTransMilenio:
+          type: boolean
     CadastralValuation:
       type: object
       properties:
-        locality: { type: string }
-        estrato: { type: integer }
-        valorPorM2: { type: number }
-        source: { type: string }
-
+        locality:
+          type: string
+        estrato:
+          type: integer
+        valorPorM2:
+          type: number
+        source:
+          type: string
     AvmRequest:
       type: object
-      required: [area, bedrooms, bathrooms, propertyType, barrio, city]
+      required:
+        - area
+        - bedrooms
+        - bathrooms
+        - propertyType
+        - barrio
+        - city
       properties:
-        area: { type: number, description: "Área en m²", example: 70 }
-        bedrooms: { type: integer, description: "Número de cuartos", example: 3 }
-        bathrooms: { type: integer, description: "Número de baños", example: 2 }
+        area:
+          type: number
+          description: Área en m²
+          example: 70
+        bedrooms:
+          type: integer
+          description: Número de cuartos
+          example: 3
+        bathrooms:
+          type: integer
+          description: Número de baños
+          example: 2
         propertyType:
           type: string
-          enum: [APARTMENT, HOUSE, COMMERCIAL, LAND, FARM, ROOM]
+          enum:
+            - APARTMENT
+            - HOUSE
+            - COMMERCIAL
+            - LAND
+            - FARM
+            - ROOM
           description: Tipo de propiedad
-        barrio: { type: string, description: "Barrio", example: "Centro" }
-        city: { type: string, description: "Ciudad", example: "ibague" }
-        lat: { type: number, description: "Latitud (opcional)" }
-        lng: { type: number, description: "Longitud (opcional)" }
-
+        barrio:
+          type: string
+          description: Barrio
+          example: Centro
+        city:
+          type: string
+          description: Ciudad
+          example: ibague
+        lat:
+          type: number
+          description: Latitud (opcional, mejora precisión de comparables)
+        lng:
+          type: number
+          description: Longitud (opcional, mejora precisión de comparables)
     AvmResponse:
       type: object
       properties:
-        estimatedValue: { type: integer }
+        estimatedValue:
+          type: integer
+          description: Valor estimado en COP
         confidenceRange:
           type: object
           properties:
-            low: { type: integer }
-            high: { type: integer }
+            low:
+              type: integer
+            high:
+              type: integer
         uncertainty:
           type: object
           properties:
-            p10: { type: integer }
-            p90: { type: integer }
-        pricePerM2: { type: integer }
-        featureContributions: { type: object }
+            p10:
+              type: integer
+            p90:
+              type: integer
+        pricePerM2:
+          type: integer
+        featureContributions:
+          type: object
         comparableProperties:
           type: array
           items:
-            $ref: '#/components/schemas/ComparableProperty'
-        modelVersion: { type: string }
-        modelMode: { type: string, enum: [heuristic] }
-        coverageStatement: { type: string }
-        generatedAt: { type: string, format: date-time }
-
+            $ref: "#/components/schemas/ComparableProperty"
+        modelVersion:
+          type: string
+        modelMode:
+          type: string
+          enum:
+            - heuristic
+        coverageStatement:
+          type: string
+        generatedAt:
+          type: string
+          format: date-time
     ComparableProperty:
       type: object
       properties:
-        id: { type: string }
-        title: { type: string }
-        price: { type: number }
-        area: { type: number }
-        distance_km: { type: number, nullable: true }
-
+        id:
+          type: string
+        title:
+          type: string
+        price:
+          type: number
+        area:
+          type: number
+        distance_km:
+          type: number
+          nullable: true
     Benchmark:
       type: object
       properties:
-        tipo: { type: string }
-        precioPromedioM2: { type: integer }
-        muestras: { type: integer }
-        source: { type: string }
-        barrio: { type: string, nullable: true }
-        estrato: { type: integer, nullable: true }
-        precioMinM2: { type: integer, nullable: true }
-        precioMaxM2: { type: integer, nullable: true }
-
+        tipo:
+          type: string
+        precioPromedioM2:
+          type: integer
+        muestras:
+          type: integer
+        source:
+          type: string
+        barrio:
+          type: string
+          nullable: true
+        estrato:
+          type: integer
+          nullable: true
+        precioMinM2:
+          type: integer
+          nullable: true
+        precioMaxM2:
+          type: integer
+          nullable: true
     GeocodeResult:
       type: object
       properties:
-        lat: { type: number }
-        lng: { type: number }
-        displayName: { type: string }
-        osmType: { type: string }
-
+        lat:
+          type: number
+        lng:
+          type: number
+        displayName:
+          type: string
+        osmType:
+          type: string
     ContractRequest:
       type: object
-      required: [landlordName, tenantName, propertyAddress, monthlyRent, startDate]
+      required:
+        - landlordName
+        - tenantName
+        - propertyAddress
+        - monthlyRent
+        - startDate
       properties:
-        landlordName: { type: string }
-        tenantName: { type: string }
-        propertyAddress: { type: string }
-        monthlyRent: { type: number }
-        startDate: { type: string, format: date }
-        durationMonths: { type: integer, default: 12 }
-        depositAmount: { type: number }
-        additionalClauses: { type: string }
-
+        landlordName:
+          type: string
+        tenantName:
+          type: string
+        propertyAddress:
+          type: string
+        monthlyRent:
+          type: number
+        startDate:
+          type: string
+          format: date
+        durationMonths:
+          type: integer
+          default: 12
+        depositAmount:
+          type: number
+        additionalClauses:
+          type: string
     BankVerificationRequest:
       type: object
-      required: [accountType, accountNumber, bankCode, documentNumber]
+      required:
+        - accountType
+        - accountNumber
+        - bankCode
+        - documentNumber
       properties:
-        accountType: { type: string, enum: [ahorros, corriente] }
-        accountNumber: { type: string }
-        bankCode: { type: string }
-        documentNumber: { type: string }
-        documentType: { type: string, enum: [CC, NIT, CE, PP], default: CC }
-
+        accountType:
+          type: string
+          enum:
+            - ahorros
+            - corriente
+          description: Tipo de cuenta
+        accountNumber:
+          type: string
+          description: Número de cuenta
+        bankCode:
+          type: string
+          description: Código del banco (Superfinanciera)
+        documentNumber:
+          type: string
+          description: Número de documento del titular
+        documentType:
+          type: string
+          enum:
+            - CC
+            - NIT
+            - CE
+            - PP
+          default: CC
     UvrResponse:
       type: object
       properties:
-        value: { type: number, description: "Valor UVR del día", example: 396.54 }
-        date: { type: string, format: date }
-        variation: { type: number, description: "Variación anual acumulada (%)" }
-        source: { type: string, enum: [banrep-mcp-live, banrep-api-cached, default-uvr] }
-
+        value:
+          type: number
+          description: Valor UVR del día
+          example: 396.54
+        date:
+          type: string
+          format: date
+        variation:
+          type: number
+          description: Variación anual acumulada (%)
+        source:
+          type: string
+          enum:
+            - banrep-mcp-live
+            - banrep-api-cached
+            - default-uvr
     MortgageRate:
       type: object
       properties:
-        banco: { type: string }
+        banco:
+          type: string
+          description: Nombre del banco
         tipoProducto:
           type: string
-          enum: [vivienda_nueva, vivienda_usada, vis, remodelacion, lote, leasing]
-        tea: { type: number, description: "Tasa Efectiva Anual (%)" }
-        descripcion: { type: string }
-        uvr: { type: boolean }
-
+          enum:
+            - vivienda_nueva
+            - vivienda_usada
+            - vis
+            - remodelacion
+            - lote
+            - leasing
+        tea:
+          type: number
+          description: Tasa Efectiva Anual (%)
+        descripcion:
+          type: string
+        uvr:
+          type: boolean
+          description: Si está indexado a UVR
     PaginationMeta:
       type: object
       properties:
-        total: { type: integer }
-        page: { type: integer }
-        limit: { type: integer }
-        cached: { type: boolean }
-
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        cached:
+          type: boolean
     ApiError:
       type: object
       properties:
-        error: { type: string }
-        details: { type: object }
-
+        error:
+          type: string
+          description: Mensaje de error
+        details:
+          type: object
+          description: Detalles adicionales (errores de validación, etc.)
+    LegalCitation:
+      type: object
+      properties:
+        citation:
+          type: string
+          example: Ley 820 de 2003, Art. 16
+        law:
+          type: string
+        lawCode:
+          type: string
+          example: ley-820
+        article:
+          type: string
+        label:
+          type: string
+        title:
+          type: string
+        text:
+          type: string
+          description: Texto oficial verbatim
+        application:
+          type: string
+          nullable: true
+          description: Explicación en español claro (nunca se mezcla con text)
+        tags:
+          type: array
+          items:
+            type: string
+        vigenciaFrom:
+          type: string
+          nullable: true
+        vigenciaTo:
+          type: string
+          nullable: true
+        lastReviewed:
+          type: string
+        sourceUrl:
+          type: string
+    LegalSearchHit:
+      allOf:
+        - $ref: "#/components/schemas/LegalCitation"
+        - type: object
+          properties:
+            score:
+              type: number
+            coverage:
+              type: number
+    LegalAskCitation:
+      type: object
+      properties:
+        law:
+          type: string
+        lawCode:
+          type: string
+        article:
+          type: string
+        title:
+          type: string
+        citation:
+          type: string
+        quote:
+          type: string
+        sourceUrl:
+          type: string
+    LegalAskResult:
+      type: object
+      properties:
+        answer:
+          type: string
+          nullable: true
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/LegalAskCitation"
+        confidence:
+          type: string
+          enum:
+            - high
+            - low
+        abstain:
+          type: boolean
+        reason:
+          type: string
+          enum:
+            - out_of_scope
+            - no_match
+            - citation_missing
+            - citation_unverified
+        lawyerRecommended:
+          type: boolean
+        disclaimer:
+          type: string
+        as_of:
+          type: string
+          format: date
+        lawRequested:
+          type: string
+          nullable: true
+    LegalCalcResponse:
+      type: object
+      properties:
+        result:
+          type: object
+          additionalProperties: true
+        inputs:
+          type: object
+          additionalProperties: true
+        source:
+          type: object
+          additionalProperties: true
+        as_of:
+          type: string
+          format: date
+        formula:
+          type: string
+        disclaimer:
+          type: string
+        law:
+          type: array
+          items:
+            type: string
   responses:
     BadRequest:
       description: Solicitud inválida
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
     Unauthorized:
       description: No autenticado — API key inválida o faltante
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
     Forbidden:
-      description: No autorizado
+      description: No autorizado — la API key no tiene permisos
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
     RateLimited:
       description: Límite de tasa excedido o créditos insuficientes
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
     InternalError:
       description: Error interno del servidor
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"

@@ -22,7 +22,7 @@
 <rect width="900" height="406" fill="#050807"/>
 <rect width="900" height="406" fill="url(#grid)" opacity=".55"/>
 <text x="16.0" y="30.0" font-size="15" fill="#e7f5ee" font-weight="700">Pequi API — request path, then the c402 payment loop</text>
-<text x="884.0" y="30.0" font-size="10" fill="#7fb8a0" text-anchor="end">xpequi.xyz · 32 paths · 33 operations</text>
+<text x="884.0" y="30.0" font-size="10" fill="#7fb8a0" text-anchor="end">xpequi.xyz · 44 paths · 49 operations</text>
 <line x1="16.0" y1="44.0" x2="884.0" y2="44.0" stroke="#143229" stroke-width="1.0"/>
 <rect x="16.0" y="62.0" width="138.0" height="164.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
 <path d="M26.0 62.0 H144.0" stroke="#00e5ff" stroke-width="1.6" opacity=".8"/>
@@ -44,19 +44,19 @@
 <rect x="442.0" y="62.0" width="168.0" height="164.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
 <path d="M452.0 62.0 H600.0" stroke="#00e5ff" stroke-width="1.6" opacity=".8"/>
 <text x="453.0" y="85.0" font-size="10.5" fill="#00e5ff" font-weight="700" letter-spacing="0.8">API SURFACE</text>
-<text x="453.0" y="107.0" font-size="8.7" fill="#cfe9dc">32 paths · 33 operations</text>
+<text x="453.0" y="107.0" font-size="8.7" fill="#cfe9dc">44 paths · 49 operations</text>
 <text x="453.0" y="123.5" font-size="8.7" fill="#cfe9dc">properties · barrios 276</text>
 <text x="453.0" y="140.0" font-size="8.7" fill="#cfe9dc">AVM · benchmarks · geocode</text>
 <text x="453.0" y="156.5" font-size="8.7" fill="#cfe9dc">UVR/IPC · rent-increase</text>
 <text x="453.0" y="173.0" font-size="8.7" fill="#cfe9dc">mortgage-rates · contracts</text>
 <text x="453.0" y="189.5" font-size="8.7" fill="#cfe9dc">payments · chat · complexes</text>
-<text x="453.0" y="206.0" font-size="8.7" fill="#cfe9dc">monitoring · webhooks</text>
+<text x="453.0" y="206.0" font-size="8.7" fill="#cfe9dc">monitoring · legal · webhooks</text>
 <rect class="pl" x="442.0" y="62.0" width="168.0" height="164.0" rx="10" fill="none" stroke="#00e5ff" stroke-width="1.4" opacity="0" style="animation-delay:3.18s"/>
 <rect x="666.0" y="62.0" width="218.0" height="164.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
 <path d="M676.0 62.0 H874.0" stroke="#00ff9c" stroke-width="1.6" opacity=".8"/>
 <text x="677.0" y="85.0" font-size="10.5" fill="#00ff9c" font-weight="700" letter-spacing="0.8">DATA &amp; PROVIDERS</text>
-<text x="677.0" y="107.0" font-size="8.7" fill="#cfe9dc">Neon PostgreSQL 17 — 45 tables</text>
-<text x="677.0" y="123.5" font-size="8.7" fill="#cfe9dc">Upstash Redis — cache + c402</text>
+<text x="677.0" y="107.0" font-size="8.7" fill="#cfe9dc">Neon PostgreSQL 17 — 59 models</text>
+<text x="677.0" y="123.5" font-size="8.7" fill="#cfe9dc">Postgres — c402_challenges + ledger</text>
 <text x="677.0" y="140.0" font-size="8.7" fill="#cfe9dc">BanRep — UVR / IPC</text>
 <text x="677.0" y="156.5" font-size="8.7" fill="#cfe9dc">IGAC — UPZ 117 · cadastral</text>
 <text x="677.0" y="173.0" font-size="8.7" fill="#cfe9dc">Superfinanciera — 34 rates</text>
@@ -93,7 +93,7 @@
 <text x="473.0" y="293.0" font-size="9.8" fill="#00e5ff" font-weight="700" letter-spacing="0.8">webhook → verify</text>
 <text x="473.0" y="314.0" font-size="8.7" fill="#cfe9dc">SHA-256 over the raw body</text>
 <text x="473.0" y="331.0" font-size="8.7" fill="#cfe9dc">amount + currency</text>
-<text x="473.0" y="348.0" font-size="8.7" fill="#cfe9dc">SET … NX claim (atomic)</text>
+<text x="473.0" y="348.0" font-size="8.7" fill="#cfe9dc">UPDATE … WHERE paid = false</text>
 <rect class="pl" x="462.0" y="270.0" width="196.0" height="108.0" rx="10" fill="none" stroke="#00e5ff" stroke-width="1.4" opacity="0" style="animation-delay:3.18s"/>
 <rect x="682.0" y="270.0" width="196.0" height="108.0" rx="10" fill="#0a100d" stroke="#143229" stroke-width="1.0"/>
 <path d="M692.0 270.0 H868.0" stroke="#00ff9c" stroke-width="1.6" opacity=".8"/>
@@ -108,5 +108,5 @@
 <circle class="pk" r="3.2" fill="#f0b25a" opacity="0"><animateMotion dur="6.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.312;0.532;1"><mpath href="#x-c1"/></animateMotion><animate attributeName="opacity" dur="6.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.308;0.318;0.532;0.538;1"/></circle>
 <path id="x-c2" class="edge edgef" d="M660.0 322.0 L679.0 322.0" stroke="#f0b25a" stroke-width="1.4" marker-end="url(#arrA)" opacity="1.0"/>
 <circle class="pk" r="3.2" fill="#f0b25a" opacity="0"><animateMotion dur="6.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.612;0.832;1"><mpath href="#x-c2"/></animateMotion><animate attributeName="opacity" dur="6.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.608;0.618;0.832;0.838;1"/></circle>
-<text x="16.0" y="394.0" font-size="7.8" fill="#3f5a50">verified live 2026-12-19: public GETs 200 · keyed routes 401 without a key · /api/health healthy (db · store · ai · payments · crm)</text>
+<text x="16.0" y="394.0" font-size="7.8" fill="#3f5a50">route table 2026-12-30: 44 paths · 49 ops · public spec 39 paths · 41 ops · last live probe 2026-12-19 · xpequi.xyz paused (402) since 2026-12-25</text>
 </svg>

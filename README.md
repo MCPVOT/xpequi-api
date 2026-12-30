@@ -6,7 +6,7 @@
 
 <h1 align="center">
   <a href="https://github.com/MCPVOT/xpequi-api">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=28&duration=3000&pause=1000&color=00E5FF&center=true&vCenter=true&multiline=false&repeat=true&width=500&height=50&lines=Pequi+API;Colombia's+First+Real+Estate+Data+API;c402+Protocol+%7C+Open+Finance+%7C+33+operations" alt="Typing SVG" />
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=28&duration=3000&pause=1000&color=00E5FF&center=true&vCenter=true&multiline=false&repeat=true&width=500&height=50&lines=Pequi+API;Colombia's+First+Real+Estate+Data+API;c402+Protocol+%7C+Open+Finance+%7C+44+paths+%C2%B7+49+operations" alt="Typing SVG" />
   </a>
 </p>
 
@@ -63,7 +63,9 @@
 
 Colombia's first public real estate data API — built on **Open Finance (Decreto 0368)**. Search properties, query neighborhoods with estratos, get reference prices per m², valuate properties with AVM, and access live financial indicators (UVR/IPC) from Banco de la Republica.
 
-**32 paths · 33 operations** in [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Verified live on 2026-12-19: the public GET routes answer `200` without a key, the keyed routes answer `401` without one, and `/api/health` reports `healthy` (database, store, ai, payments, crm). Two gaps worth knowing, found in that same probe: `POST /api/v1/bank-verification` returns `500` before the auth check when called keyless, and the four `/api/v1/webhooks/*` routes are live (`401` without a key) but are not in the OpenAPI file yet.
+**39 public paths · 41 operations** in [`docs/api/openapi.yaml`](docs/api/openapi.yaml) (mirrored from the app's canonical spec on 2026-12-30, version `1.22.0-1230`). The app serves **44 `/api/v1` paths · 49 operations**; what the OpenAPI file does not cover is session-only or not yet keyed: 2 blog-share routes, 3 webhook routes and `PUT`/`DELETE` on `/api/v1/contracts/{id}` — the full matrix is in [`docs/API-AUTH-AUDIT.md`](docs/API-AUTH-AUDIT.md).
+
+**Live status.** Last live probe: **2026-12-19** — public GET routes answered `200` without a key, keyed routes `401` without one, and `/api/health` reported `healthy` (database, store, ai, payments, crm). Since **2026-12-25** the Vercel Hobby deployment is paused (`HTTP 402 · DEPLOYMENT_DISABLED`), so no live probe is possible until it is unpaused; the surface numbers above are counted from the app's route table, not from a live probe. One gap from the 2026-12-19 probe still open: `POST /api/v1/bank-verification` answered `500` before its auth check when called keyless.
 
 | Capability | Endpoints | Auth |
 |------------|-----------|------|
@@ -74,6 +76,7 @@ Colombia's first public real estate data API — built on **Open Finance (Decret
 | Mortgage rates (34 products, 10 banks) | `GET /api/v1/mortgage-rates` | Free |
 | Geocoding (address → coordinates) | `GET /api/v1/geocode` | Free |
 | Contract generation & Wompi payments | `POST /api/v1/contracts` `POST /api/v1/payments` | API Key |
+| Legal corpus (Ley 820/2003 · Ley 675/2001): search, verbatim article, cited answer, calculators | `GET /api/v1/legal/search` `GET /api/v1/legal/article/{law}/{number}` `POST /api/v1/legal/ask` `POST /api/v1/legal/calc` | API Key (`legal:read` · `legal:ask`) |
 | Bank verification (Prometeo Open Finance) | `POST /api/v1/bank-verification` | API Key |
 | AI chat with streaming SSE | `POST /api/v1/chat` | API Key |
 | Prepaid credits (c402) & subscriptions | `GET /api/v1/credits` `POST /api/v1/credits/purchase` `POST /api/v1/subscriptions/api-checkout` | API Key |
@@ -87,7 +90,7 @@ Colombia's first public real estate data API — built on **Open Finance (Decret
 
 ## Architecture
 
-<p align="center"><img src="./assets/flow.svg" alt="Pequi API: clients → Next.js 16 edge (API key + scope, FREE quota, c402 gate) → API surface (32 paths · 33 operations) → Neon PostgreSQL 17, Upstash Redis, BanRep, IGAC, Superfinanciera, Wompi, Prometeo. Below it the c402 payment loop: 402 challenge → Wompi checkout → webhook verify → credits → retry." width="100%"></p>
+<p align="center"><img src="./assets/flow.svg" alt="Pequi API: clients → Next.js 16 edge (API key + scope, FREE quota, c402 gate) → API surface (44 paths · 49 operations) → Neon PostgreSQL 17, Postgres c402 store (c402_challenges), BanRep, IGAC, Superfinanciera, Wompi, Prometeo. Below it the c402 payment loop: 402 challenge → Wompi checkout → webhook verify → credits → retry." width="100%"></p>
 
 The top row is the request path: four clients reach the edge, the edge authorises and rate-limits, the API surface answers from Neon or a provider. The bottom row is what happens when the FREE tier is exhausted — a `402` challenge, a Wompi checkout in COP, a verified webhook, credits on Neon, and the same call retried with an API key.
 
@@ -126,11 +129,15 @@ All endpoints live under `https://xpequi.xyz/api/v1/`. Full request/response sch
 
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| `GET` | `/api/v1/contracts` | List generated contracts | API Key |
+| `GET` | `/api/v1/contracts` | List generated contracts | User session |
 | `POST` | `/api/v1/contracts` | Generate Ley 820 rental contract | API Key |
-| `GET` | `/api/v1/contracts/{id}` | Retrieve a generated contract | API Key |
+| `GET` | `/api/v1/contracts/{id}` | Retrieve a generated contract | User session |
+| `PUT` | `/api/v1/contracts/{id}` | Update a draft contract (or cancel while unsigned) | User session |
+| `DELETE` | `/api/v1/contracts/{id}` | Delete a contract | User session |
 | `POST` | `/api/v1/payments` | Create Wompi payment (PSE, Nequi, Daviplata, card) | API Key |
 | `GET` | `/api/v1/payments/{id}` | Check payment status | API Key |
+
+> Contract read/edit/sign/analyze/generate/templates currently authenticate with the **web session** (cookie or Bearer session token), not with a `pk_live_…` API key. Keyed access for those handlers is an open gap — see [`docs/API-AUTH-AUDIT.md`](docs/API-AUTH-AUDIT.md).
 
 ### Complexes (Conjuntos Residenciales)
 
@@ -140,12 +147,22 @@ All endpoints live under `https://xpequi.xyz/api/v1/`. Full request/response sch
 | `GET` | `/api/v1/complexes/{slug}` | Complex details (amenities, units, images) | — |
 | `GET` | `/api/v1/complexes/{slug}/units` | Individual units within a complex | — |
 
+### Legal (corpus Ley 820/2003 · Ley 675/2001)
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `GET` | `/api/v1/legal/search` | Search the legal corpus (BM25 + synonyms; `q`, `law`, `limit`) | API Key · `legal:read` |
+| `GET` | `/api/v1/legal/article/{law}/{number}` | One article, verbatim, with citation, vigencia and source URL | API Key · `legal:read` |
+| `POST` | `/api/v1/legal/ask` | Cited answer or explicit abstention (`abstain` + `reason`) — deterministic, no LLM | API Key · `legal:ask` |
+| `POST` | `/api/v1/legal/calc` | Calculators: `rent_increase` · `canon_cap` · `uvr` · `closing_costs` (live IPC/UVR) | API Key · `legal:read` |
+
 ### AI & Communication
 
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
 | `POST` | `/api/v1/chat` | AI real estate assistant (streaming SSE) | API Key |
-| `POST` | `/api/v1/visits` | Schedule property visit | API Key |
+| `GET` | `/api/v1/visits` | List the caller's visits (optional `propertyId`) | API Key · `visits:read` |
+| `POST` | `/api/v1/visits` | Schedule property visit | API Key · `visits:write` |
 | `POST` | `/api/v1/upload` | Upload files (max 5MB, images/docs) | API Key |
 | `POST` | `/api/v1/bank-verification` | Verify Colombian bank accounts (Prometeo Open Finance) | API Key |
 
@@ -170,10 +187,12 @@ All endpoints live under `https://xpequi.xyz/api/v1/`. Full request/response sch
 
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| `POST` | `/api/v1/webhooks/endpoints` | Create webhook (HMAC-SHA256 signed) | API Key |
-| `GET` | `/api/v1/webhooks/endpoints` | List registered webhooks | API Key |
-| `DELETE` | `/api/v1/webhooks/endpoints/{id}` | Unregister webhook | API Key |
-| `POST` | `/api/v1/webhooks/endpoints/{id}/test` | Test webhook delivery | API Key |
+| `POST` | `/api/v1/webhooks/endpoints` | Create webhook (HMAC-SHA256 signed) | User session |
+| `GET` | `/api/v1/webhooks/endpoints` | List registered webhooks | User session |
+| `DELETE` | `/api/v1/webhooks/endpoints/{id}` | Unregister webhook | User session |
+| `POST` | `/api/v1/webhooks/endpoints/{id}/test` | Test webhook delivery | User session |
+
+> Webhooks are managed from the web app session today; they do **not** accept `pk_live_…` API keys yet (open gap, see [`docs/API-AUTH-AUDIT.md`](docs/API-AUTH-AUDIT.md)).
 
 ### Blog share
 
@@ -672,7 +691,7 @@ Report vulnerabilities privately per [`SECURITY.md`](SECURITY.md).
 
 ## Docs & links
 
-- **OpenAPI Spec:** `docs/api/openapi.yaml` — 32 paths · 33 operations, full request/response schemas, importable into Postman · hosted live at [xpequi.xyz/spec/openapi.yaml](https://xpequi.xyz/spec/openapi.yaml)
+- **OpenAPI Spec:** `docs/api/openapi.yaml` — 39 public paths · 41 operations (legal corpus included), full request/response schemas, importable into Postman · hosted live at [xpequi.xyz/spec/openapi.yaml](https://xpequi.xyz/spec/openapi.yaml)
 - **API Reference (Swagger UI):** [xpequi.xyz/developers/api-ref](https://xpequi.xyz/developers/api-ref) — try every endpoint in the browser
 - **AI Agents Guide:** [xpequi.xyz/developers/agents](https://xpequi.xyz/developers/agents) — MCP setup & best practices
 - **Developer Portal:** [xpequi.xyz/developers](https://xpequi.xyz/developers) — API keys, usage, monitoring, runnable examples
